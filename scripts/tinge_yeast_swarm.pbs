@@ -1,0 +1,35 @@
+#!/bin/bash
+#PBS -N tinge
+#PBS -l walltime=04:00:00
+#PBS -q swarm 
+#PBS -j oe
+
+date
+pwd
+
+cibrdir=/nv/hswarm1/schockalingam6/data2/CIBR
+datafile=/nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/yeast_data.exp
+
+ngenes=$(tail -n +2 $datafile | wc -l)
+nexpts=$(head -n 1 $datafile | wc -w)
+((nexpts--))
+((nexpts--))
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+
+bindir=/nv/hswarm1/schockalingam6/data2/CIBR/builds/tinge
+outputdir=/nv/hswarm1/schockalingam6/data2/CIBR/output/tinge
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+
+mkdir -p $outputdir
+mkdir -p $outputdir/${ngenes}.${nexpts}-${currenttime}
+
+mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core -prepend-rank /usr/bin/time -v ${bindir}/tinge-mi \
+    -i $datafile \
+    -o ${outputdir}/${ngenes}.${nexpts}-${currenttime} \
+    -e 0.1 -p 5e-09
+#    -p 0.001 -e 0.1
+
+echo
+date
+

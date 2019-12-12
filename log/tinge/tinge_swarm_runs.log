@@ -1,0 +1,13 @@
+tinge.o49083:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnw2K.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/2000.2000-2019.12.06-11.37.36 -e 0.1 -p 5e-09, CPU: 1024
+tinge.o49086:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/yeast_data.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/5716.2577-2019.12.06-14.02.27 -e 0.1 -p 5e-09, CPU: 1024
+tinge.o49086:[0] Done: 688.491s (0h11m28s)
+tinge.o49087:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/yeast_data.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/5716.2577-2019.12.06-14.16.12 -e 0.1 -p 5e-09, CPU: 512
+tinge.o49087:[0] Done: 110.68s (0h1m50s)
+tinge.o49088:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/yeast_data.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/5716.2577-2019.12.06-14.18.51 -e 0.1 -p 5e-09, CPU: 256
+tinge.o49088:[0] Done: 212.809s (0h3m32s)
+tinge.o49089:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/yeast_data.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/5716.2577-2019.12.06-14.22.55 -e 0.1 -p 5e-09, CPU: 128
+tinge.o49089:[0] Done: 420.335s (0h7m0s)
+tinge.o49090:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/yeast_data.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/5716.2577-2019.12.06-14.30.55 -e 0.1 -p 5e-09, CPU: 64
+tinge.o49090:[0] Done: 823.447s (0h13m43s)
+tinge.o49091:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/yeast_data.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/5716.2577-2019.12.06-14.45.05 -e 0.1 -p 5e-09, CPU: 32
+tinge.o49091:[0] Done: 1632.2s (0h27m12s)
