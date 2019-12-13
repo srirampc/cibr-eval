@@ -24,7 +24,8 @@ echo "Number of expts : $nexpts"
 currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
 outfile=${outputdir}/${ngenes}.${nexpts}-${currenttime} 
 
-mpiexec --hostfile $PBS_NODEFILE -np $PBS_NP --map-by core --bind-to core --tag-output /usr/bin/time -v python $bindir/arboreto_daskmpi.py $PBS_NP $datafile $tffile $outfile
+mpiexec --hostfile $PBS_NODEFILE -np $PBS_NP --map-by core --bind-to core --tag-output \
+    /usr/bin/time -v python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
  
 
 echo

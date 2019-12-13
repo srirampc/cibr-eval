@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N arboreto_sim
+#PBS -l walltime=04:00:00
+#PBS -q swarm 
+#PBS -j oe
+
+date
+pwd
+#module load anaconda3
+#conda activate arboreto-env
+source activate arboreto-env
+
+datafile=/nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnw2K-gene-cols.tsv
+tffile=/nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnwtfs.txt
+bindir=/nv/hswarm1/schockalingam6/data2/CIBR/scripts/
+outputdir=/nv/hswarm1/schockalingam6/data2/CIBR/output/arboreto
+mkdir -p $outputdir
+
+ngenes=$(tail -n +2 $datafile | wc -l)
+nexpts=$(head -n 1 $datafile | wc -w)
+((nexpts--))
+((nexpts--))
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+outfile=${outputdir}/${ngenes}.${nexpts}-${currenttime} 
+
+echo mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core -prepend-rank \
+	/usr/bin/time -v python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
+#mpiexec --hostfile $PBS_NODEFILE -np $PBS_NP --map-by core --bind-to core --tag-output \
+mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core -prepend-rank \
+	/usr/bin/time -v python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
+ 
+
+echo
+date
+
