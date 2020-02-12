@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N inferelator_yeast_dist
+#PBS -l walltime=16:00:00
+#PBS -q swarm 
+#PBS -j oe
+
+date
+pwd
+#module load anaconda3
+source activate arboreto-env
+
+datadir=/nv/hswarm1/schockalingam6/data2/CIBR/datasets/inferelator/data/yeast/
+bindir=/nv/hswarm1/schockalingam6/data2/CIBR/scripts
+outputroot=/nv/hswarm1/schockalingam6/data2/CIBR/output/inferelator
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+nexpts=2577
+ngenes=5716
+outdir=${outputroot}/${ngenes}.${nexpts}-${currenttime} 
+mkdir -p $outdir
+infile=${outdir}/yeast_input.json
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+echo "Input File      : $infile"
+echo "Output Dir      : $outdir"
+
+echo '{
+"DATA_DIR" : "/nv/hswarm1/schockalingam6/data2/CIBR/datasets/inferelator/data/yeast/",' > $infile
+echo "\"OUTPUT_DIR\" : \"${outdir}\"," >> $infile
+echo '"EXPRESSION_FILE_NAME" : "yeast_microarray_expression.tsv.gz",
+"META_DATA_FILE_NAME" : "yeast_microarray_meta_data.tsv",
+"PRIORS_FILE_NAME" : "gold_standard_zero.tsv",
+"TF_LIST_FILE_NAME" : "tf_names_restrict.tsv",
+"RUN_METHOD" : ["FINAL"],
+"EMPTY_LINE" : "XXX"
+}' >> $infile
+
+
+
+#mpiexec -np 28 -prepend-rank python $bindir/inferelator_dmpi.py $infile
+
+echo mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core -prepend-rank \
+    /usr/bin/time -v python $bindir/inferelator_dmpi.py $PBS_NP $infile
+
+mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core -prepend-rank \
+    /usr/bin/time -v python $bindir/inferelator_dmpi.py $PBS_NP $infile
+ 
+
+echo
+date
+

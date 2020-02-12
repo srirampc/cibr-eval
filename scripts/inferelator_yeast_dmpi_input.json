@@ -1,0 +1,10 @@
+{
+"RUN_METHOD" : [ "FINAL"],
+"DATA_DIR" : "/nv/hswarm1/schockalingam6/data2/CIBR/datasets/inferelator/data/yeast/",
+"OUTPUT_DIR" : "/nv/hswarm1/schockalingam6/data2/CIBR/output/inferelator/yeast/",
+"EXPRESSION_FILE_NAME" : "yeast_microarray_expression.tsv.gz",
+"META_DATA_FILE_NAME" : "yeast_microarray_meta_data.tsv",
+"PRIORS_FILE_NAME" : "gold_standard.tsv",
+"TF_LIST_FILE_NAME" : "tf_names_restrict.tsv",
+"EMPTY" : "EMPTY"
+}

@@ -1,0 +1,19 @@
+#!/bin/bash
+#PBS -N inferelator_yeast_local
+#PBS -l nodes=1:ppn=28
+#PBS -l walltime=72:00:00
+#PBS -q swarm 
+#PBS -j oe
+
+date
+pwd
+#module load anaconda3
+#conda deactivate 
+#conda activate arboreto-env
+source activate arboreto-env
+
+python /nv/hswarm1/schockalingam6/data2/CIBR/scripts/inferelator_yeast_local.py 28
+
+echo
+date
+
