@@ -1,0 +1,19 @@
+LOG NODES PPN NPROC RUNTIME
+arboreto_sim.o107769 32 16 512 0:03:38 218
+arboreto_sim.o107770 16 16 256 0:03:27 207
+arboreto_sim.o107771 8 16 128 0:04:44 284
+arboreto_sim.o107772 4 16 64 0:07:17 437
+arboreto_sim.o107773 2 16 32 0:12:10 730
+arboreto_sim.o107776 1 16 16 0:23:43 1423
+
+LOG NODES PPN NPROC RUNTIME
+arboreto_athaliana.o107899 32 16 512 5:11:40 18700
+arboreto_athaliana.o108798 16 16 256 9:54:59 35699
+arboreto_athaliana.o108834 8 16 128 19:35:26 70526
+
+LOG NODES PPN NPROC RUNTIME
+arboreto_yeast.o50530 32 16 512 0:28:41 1721
+arboreto_yeast.o50531 16 16 256 0:52:15 3135
+arboreto_yeast.o50532 8 16 128 1:41:05 6065
+arboreto_yeast.o50533 4 16 64 3:21:00 12060
+arboreto_yeast.o50534 2 16 32 6:51:43 24703

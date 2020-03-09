@@ -1,0 +1,22 @@
+LOG NODES PPN NPROC RUNTIME
+inferelator_sim_dist.o107519 1 16 16 4:03:00 14580
+inferelator_sim_dist.o107537 32 16 512 4:26:13 15973
+inferelator_sim_dist.o107538 16 16 256 4:13:06 15186
+inferelator_sim_dist.o107539 8 16 128 4:02:04 14524
+inferelator_sim_dist.o107540 4 16 64 3:56:43 14203
+inferelator_sim_dist.o107541 2 16 32 3:56:29 14189
+inferelator_sim_dist.o107767 1 8 8 4:58:04 17884
+inferelator_simulated_local.o85469 1 8 8 5:35:51 20151
+inferelator_simulated_local.o89421 1 16 16 5:37:19 20239
+inferelator_yeast_dist.o70485 32 16 512 1:08:43 4123
+inferelator_yeast_dist.o70534 16 16 256 0:57:01 3421
+inferelator_yeast_dist.o70537 8 16 128 0:52:54 3174
+inferelator_yeast_dist.o70539 4 16 64 0:51:43 3103
+inferelator_yeast_dist.o70651 2 16 32 0:57:56 3476
+inferelator_yeast_dist.o70939 1 16 16 1:13:31 4411
+inferelator_yeast_dist.o70941 1 8 8 1:58:00 7080
+inferelator_yeast_dist.o70942 1 8 8 0:00:19 19
+inferelator_yeast_dist.o70943 1 4 4 0:00:18 18
+inferelator_yeast_dist.o72435 1 8 8 1:57:59 7079
+inferelator_yeast_dist.o89422 1 16 16 16:00:49 57649
+inferelator_yeast_local.o49841 1 28 28 1 day, 6:06:18 108378

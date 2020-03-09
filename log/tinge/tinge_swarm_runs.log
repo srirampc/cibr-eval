@@ -11,3 +11,23 @@ tinge.o49090:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/y
 tinge.o49090:[0] Done: 823.447s (0h13m43s)
 tinge.o49091:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/yeast_data.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/5716.2577-2019.12.06-14.45.05 -e 0.1 -p 5e-09, CPU: 32
 tinge.o49091:[0] Done: 1632.2s (0h27m12s)
+tinge_sim.o107491:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnw2K.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/2000.2000-2020.03.05-13.16.48 -e 0.1 -p 5e-09, CPU: 512
+tinge_sim.o107491:[0] Done: 83.4054s (0h1m23s)
+tinge_sim.o107492:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnw2K.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/2000.2000-2020.03.05-13.19.33 -e 0.1 -p 5e-09, CPU: 256
+tinge_sim.o107492:[0] Done: 169.484s (0h2m49s)
+tinge_sim.o107493:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnw2K.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/2000.2000-2020.03.05-13.24.00 -e 0.1 -p 5e-09, CPU: 128
+tinge_sim.o107493:[0] Done: 329.096s (0h5m29s)
+tinge_sim.o107494:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnw2K.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/2000.2000-2020.03.05-13.31.01 -e 0.1 -p 5e-09, CPU: 64
+tinge_sim.o107494:[0] Done: 646.787s (0h10m46s)
+tinge_sim.o107495:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnw2K.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/2000.2000-2020.03.05-13.43.14 -e 0.1 -p 5e-09, CPU: 32
+tinge_sim.o107495:[0] Done: 1274.73s (0h21m14s)
+tinge_athaliana.o107778:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/athaliana/development.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/18375.5102-2020.03.06-07.16.00 -e 0.1 -p 5e-09, CPU: 512
+tinge_athaliana.o107778:[0] Done: 902.068s (0h15m2s)
+tinge_athaliana.o107779:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/athaliana/development.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/18375.5102-2020.03.06-07.32.45 -e 0.1 -p 5e-09, CPU: 256
+tinge_athaliana.o107779:[0] Done: 1806.71s (0h30m6s)
+tinge_athaliana.o107780:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/athaliana/development.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/18375.5102-2020.03.06-08.04.22 -e 0.1 -p 5e-09, CPU: 128
+tinge_athaliana.o107780:[0] Done: 3669.74s (1h1m9s)
+tinge_athaliana.o107781:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/athaliana/development.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/18375.5102-2020.03.06-09.07.05 -e 0.1 -p 5e-09, CPU: 64
+tinge_athaliana.o107781:[0] Done: 7236.15s (2h0m36s)
+tinge_athaliana.o107782:[0] ARGV: -i /nv/hswarm1/schockalingam6/data2/CIBR/datasets/athaliana/development.exp -o /nv/hswarm1/schockalingam6/data2/CIBR/output/tinge/18375.5102-2020.03.06-11.09.35 -e 0.1 -p 5e-09, CPU: 32
+tinge_athaliana.o107782:[0] Done: 14282.9s (3h58m2s)
