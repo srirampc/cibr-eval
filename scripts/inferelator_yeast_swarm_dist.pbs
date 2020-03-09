@@ -23,13 +23,15 @@ echo "Number of expts : $nexpts"
 echo "Input File      : $infile"
 echo "Output Dir      : $outdir"
 
+# "DATA_DIR" : "/nv/hswarm1/schockalingam6/data2/CIBR/datasets/inferelator/data/yeast/",' > $infile
 echo '{
-"DATA_DIR" : "/nv/hswarm1/schockalingam6/data2/CIBR/datasets/inferelator/data/yeast/",' > $infile
+"DATA_DIR" : "/nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/",' > $infile
 echo "\"OUTPUT_DIR\" : \"${outdir}\"," >> $infile
-echo '"EXPRESSION_FILE_NAME" : "yeast_microarray_expression.tsv.gz",
-"META_DATA_FILE_NAME" : "yeast_microarray_meta_data.tsv",
-"PRIORS_FILE_NAME" : "gold_standard_zero.tsv",
-"TF_LIST_FILE_NAME" : "tf_names_restrict.tsv",
+echo '"EXPRESSION_FILE_NAME" : "yeast_data.tsv",
+"_META_DATA_FILE_NAME" : "None",
+"PRIORS_FILE_NAME" : "yeast-tf-prior.tsv",
+"_TF_LIST_FILE_NAME" : "tf_names_restrict.tsv",
+"TF_LIST_FILE_NAME" : "yeast_tf_names.tsv",
 "RUN_METHOD" : ["FINAL"],
 "EMPTY_LINE" : "XXX"
 }' >> $infile
@@ -39,10 +41,10 @@ echo '"EXPRESSION_FILE_NAME" : "yeast_microarray_expression.tsv.gz",
 #mpiexec -np 28 -prepend-rank python $bindir/inferelator_dmpi.py $infile
 
 echo mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core -prepend-rank \
-    /usr/bin/time -v python $bindir/inferelator_dmpi.py $PBS_NP $infile
+    /usr/bin/time -v python $bindir/inferelator_dmpi.py $infile
 
 mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core -prepend-rank \
-    /usr/bin/time -v python $bindir/inferelator_dmpi.py $PBS_NP $infile
+    /usr/bin/time -v python $bindir/inferelator_dmpi.py $infile
  
 
 echo

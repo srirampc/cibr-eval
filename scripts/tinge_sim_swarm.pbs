@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -N tinge
+#PBS -N tinge_sim
 #PBS -l walltime=04:00:00
 #PBS -q swarm 
 #PBS -j oe
@@ -7,7 +7,6 @@
 date
 pwd
 
-cibrdir=/nv/hswarm1/schockalingam6/data2/CIBR
 datafile=/nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnw2K.exp
 
 ngenes=$(tail -n +2 $datafile | wc -l)

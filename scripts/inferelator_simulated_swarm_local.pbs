@@ -1,0 +1,19 @@
+#!/bin/bash
+#PBS -N inferelator_simulated_local
+#PBS -l walltime=16:00:00
+#PBS -q swarm 
+#PBS -j oe
+
+date
+pwd
+#module load anaconda3
+source activate arboreto-env
+
+echo $PBS_NP
+cd /nv/hswarm1/schockalingam6/data2/CIBR/scripts/
+/usr/bin/time -v python inferelator_simulated_local.py  $PBS_NP
+ 
+
+echo
+date
+
