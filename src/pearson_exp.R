@@ -13,4 +13,7 @@ print(length(args))
 if (length(args) == 2) {
     print(args)
     run.pearson.network(args[1], args[2])
+}else {
+    print("Usage: Rscript pearson_exp.R exp_file out_tsv_file")
 }
+
