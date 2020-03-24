@@ -1,0 +1,32 @@
+#!/bin/bash
+#PBS -N arboreto
+#PBS -l walltime=08:00:00
+#PBS -q hive 
+#PBS -j oe
+
+date
+pwd
+module load anaconda3
+conda activate arboreto-env
+
+datafile=/storage/hive/project/cse-aluru/tpan7/CIBR/datasets/yeast/yeast_data-gene-cols.tsv
+tffile=/storage/hive/project/cse-aluru/tpan7/CIBR/datasets/yeast/yeast_tfs.txt
+bindir=/storage/hive/project/cse-aluru/tpan7/CIBR/scripts/
+outputdir=/storage/hive/project/cse-aluru/tpan7/CIBR/output/arboreto
+mkdir -p $outputdir
+
+nexpts=$(tail -n +2 $datafile | wc -l)
+ngenes=$(head -n 1 $datafile | wc -w)
+
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+outfile=${outputdir}/${ngenes}.${nexpts}-${currenttime} 
+
+mpiexec --hostfile $PBS_NODEFILE -np $PBS_NP --map-by core --bind-to core --tag-output /usr/bin/time -v python $bindir/inferelator_yeast_dmpi.py $PBS_NP $datafile $tffile $outfile
+ 
+
+echo
+date
+
