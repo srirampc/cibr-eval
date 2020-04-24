@@ -38,8 +38,8 @@ echo /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
 	--tfs $tffile \
 	--pvalue 5E-9 --calculateThreshold --seed $rseed
 
-#for i in {1..5}
-#do
+for i in {1..5}
+do
 rseed=`date '+%s'`
 echo /usr/bin/time -v $JAVA -Xmx500G -jar $bindir/dist/aracne.jar \
 	-e $datafile -o $outputdir \
@@ -51,7 +51,7 @@ echo /usr/bin/time -v $JAVA -Xmx500G -jar $bindir/dist/aracne.jar \
 	--tfs $tffile  \
 	--pvalue 5E-9 --seed $rseed --threads $PBS_NP
 
-#done
+done
 
 echo /usr/bin/time -v time $JAVA -Xmx16G -jar $bindir/dist/aracne.jar \
 	-o $outputdir --consolidate 

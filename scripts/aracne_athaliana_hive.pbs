@@ -1,0 +1,66 @@
+#!/bin/bash
+#PBS -N aracne_ap_athaliana
+#PBS -l walltime=60:00:00
+#PBS -q hive-himem
+#PBS -j oe
+#PBS -l nodes=1:ppn=24
+
+module load jdk
+
+date
+pwd
+
+JAVA=$JAVA_HOME/bin/java
+
+datafile=/storage/hive/project/cse-aluru/tpan7/CIBR/datasets/athaliana/development2.tsv
+tffile=/storage/hive/project/cse-aluru/tpan7/CIBR/datasets/athaliana/tf_names.txt
+bindir=/storage/hive/project/cse-aluru/tpan7/CIBR/src/ARACNe-AP
+outputbasedir=/storage/hive/project/cse-aluru/tpan7/CIBR/output/aracne2/
+
+ngenes=$(tail -n +2 $datafile | wc -l)
+nexpts=$(head -n 1 $datafile | wc -w)
+((nexpts--))
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+echo "Running aracne on #cores : $PBS_NP"
+
+
+outputdir=${outputbasedir}/${ngenes}.${nexpts}-$(date "+%Y.%m.%d-%H.%M.%S")
+mkdir -p $outputdir
+
+rseed=`date '+%s'`
+echo /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile \
+	--pvalue 5E-9 --calculateThreshold --seed $rseed
+
+/usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile \
+	--pvalue 5E-9 --calculateThreshold --seed $rseed
+
+for i in {1..5}
+do
+rseed=`date '+%s'`
+echo /usr/bin/time -v $JAVA -Xmx500G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile  \
+	--pvalue 5E-9 --seed $rseed --threads $PBS_NP
+
+/usr/bin/time -v $JAVA -Xmx500G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile  \
+	--pvalue 5E-9 --seed $rseed --threads $PBS_NP
+
+done
+
+echo /usr/bin/time -v time $JAVA -Xmx16G -jar $bindir/dist/aracne.jar \
+	-o $outputdir --consolidate 
+
+/usr/bin/time -v time $JAVA -Xmx16G -jar $bindir/dist/aracne.jar \
+	-o $outputdir --consolidate 
+
+
+echo
+date
+
