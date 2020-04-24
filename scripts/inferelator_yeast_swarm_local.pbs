@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -N inferelator_yeast_local
+#PBS -N inferelator_yeast_local_swarm
 #PBS -l nodes=1:ppn=28
 #PBS -l walltime=72:00:00
 #PBS -q swarm 
@@ -7,12 +7,48 @@
 
 date
 pwd
-#module load anaconda3
+module load anaconda3
 #conda deactivate 
 #conda activate arboreto-env
 source activate arboreto-env
 
-python /nv/hswarm1/schockalingam6/data2/CIBR/scripts/inferelator_yeast_local.py 28
+# DATA_DIR = '/nv/hswarm1/schockalingam6/data2/CIBR/datasets/inferelator/data/yeast/'
+# OUTPUT_DIR = '/nv/hswarm1/schockalingam6/data2/CIBR/output/inferelator/yeast/'
+# EXPRESSION_FILE_NAME = 'yeast_microarray_expression.tsv.gz'
+# META_DATA_FILE_NAME = 'yeast_microarray_meta_data.tsv'
+# PRIORS_FILE_NAME = 'gold_standard.tsv'
+# GOLD_STANDARD_FILE_NAME = 'gold_standard.tsv'
+# TF_LIST_FILE_NAME = 'tf_names_restrict.tsv'
+# GENE_METADATA_FILE_NAME = 'orfs.tsv'
+
+datadir=/nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/
+bindir=/nv/hswarm1/schockalingam6/data2/CIBR/scripts
+outputroot=/nv/hswarm1/schockalingam6/data2/CIBR/output/inferelator
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+nexpts=2577
+ngenes=5716
+outdir=${outputroot}/${ngenes}.${nexpts}-${currenttime} 
+mkdir -p $outdir
+infile=${outdir}/yeast_input.json
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+echo "Input File      : $infile"
+echo "Output Dir      : $outdir"
+
+
+echo '{
+"DATA_DIR" : "/nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/",' > $infile
+echo "\"OUTPUT_DIR\" : \"${outdir}\"," >> $infile
+echo '"EXPRESSION_FILE_NAME" : "yeast_data.tsv",
+"_META_DATA_FILE_NAME" : "None",
+"PRIORS_FILE_NAME" : "yeast-tf-prior.tsv",
+"_TF_LIST_FILE_NAME" : "tf_names_restrict.tsv",
+"TF_LIST_FILE_NAME" : "yeast_tf_names.tsv",
+"RUN_METHOD" : ["FINAL"],
+"EMPTY_LINE" : "XXX"
+}' >> $infile
+
+python /nv/hswarm1/schockalingam6/data2/CIBR/scripts/inferelator_local.py $infile 28
 
 echo
 date

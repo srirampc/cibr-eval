@@ -1,16 +1,15 @@
 #!/bin/bash
-#PBS -N aracne-ap
+#PBS -N aracne_ap_sim
 #PBS -l walltime=120:00:00
 #PBS -q swarm
 #PBS -j oe
 #PBS -l nodes=1:ppn=28
 
-module load jdk
-
+module load java/1.8.0_66  
 date
 pwd
 
-JAVA=$JAVA_HOME/bin/java
+JAVA=`which java`
 
 datafile=/nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnw2K.tsv
 tffile=/nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/gnwtfs.txt
@@ -20,6 +19,7 @@ outputdir=/nv/hswarm1/schockalingam6/data2/CIBR/output/aracne/${ngenes}.${nexpts
 ngenes=$(tail -n +2 $datafile | wc -l)
 nexpts=$(head -n 1 $datafile | wc -w)
 ((nexpts--))
+echo "java path : $JAVA"
 echo "Number of genes : $ngenes"
 echo "Number of expts : $nexpts"
 echo "Running aracne on #cores : $PBS_NP"
@@ -38,8 +38,8 @@ echo /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
 	--tfs $tffile \
 	--pvalue 5E-9 --calculateThreshold --seed $rseed
 
-#for i in {1..5}
-#do
+for i in {1..5}
+do
 rseed=`date '+%s'`
 echo /usr/bin/time -v $JAVA -Xmx240G -jar $bindir/dist/aracne.jar \
 	-e $datafile -o $outputdir \
@@ -51,7 +51,7 @@ echo /usr/bin/time -v $JAVA -Xmx240G -jar $bindir/dist/aracne.jar \
 	--tfs $tffile  \
 	--pvalue 5E-9 --seed $rseed --threads $PBS_NP
 
-#done
+done
 
 echo /usr/bin/time -v time $JAVA -Xmx16G -jar $bindir/dist/aracne.jar \
 	-o $outputdir --consolidate 

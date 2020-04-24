@@ -36,6 +36,7 @@ GOLD_STANDARD_FILE_NAME = INPUT_CONFIG['GOLD_STANDARD_FILE_NAME'] if 'GOLD_STAND
 GENE_METADATA_FILE_NAME = INPUT_CONFIG['GENE_METADATA_FILE_NAME'] if 'GENE_METADATA_FILE_NAME' in INPUT_CONFIG else None
 GENE_METADATA_COLUMN = INPUT_CONFIG['GENE_METADATA_COLUMN'] if 'GENE_METADATA_COLUMN' in INPUT_CONFIG else None
 RUN_METHOD = INPUT_CONFIG['RUN_METHOD'] if 'RUN_METHOD' in INPUT_CONFIG else ['BBSRCV', 'ELASTICCV', 'FINAL']
+NUM_BOOTSTRAPS = int(INPUT_CONFIG['NUM_BOOTSTRAPS']) if 'NUM_BOOTSTRAPS' in INPUT_CONFIG else 50
 CV_SEEDS = list(range(42,52))
 
 
@@ -155,7 +156,7 @@ if 'FINAL' in RUN_METHOD:
     worker.append_to_path('output_dir', 'final')
     worker.split_gold_standard_for_crossvalidation = False
     worker.cv_split_ratio = None
-    worker.num_bootstraps = 50
+    worker.num_bootstraps = NUM_BOOTSTRAPS
     worker.random_seed = 100
     final_network = worker.run()
     del worker
