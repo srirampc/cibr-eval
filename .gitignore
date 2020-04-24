@@ -1,0 +1,16 @@
+log/tinge/tinge.o[0-9]*
+log/tinge/tinge_sim.o[0-9]*
+log/tinge/tinge_athaliana.o[0-9]*
+log/inferelator/inferelator.o[0-9]*
+log/inferelator/inferelator_simulated_local.o[0-9]*
+log/inferelator/inferelator_sim_local.o[0-9]*
+log/inferelator/inferelator_sim_dist.o[0-9]*
+log/inferelator/inferelator_yeast_local.o[0-9]*
+log/inferelator/inferelator_yeast_dist.o[0-9]*
+log/arboreto/arboreto.o[0-9]*
+log/arboreto/arboreto_yeast.o[0-9]*
+log/arboreto/arboreto_sim.o[0-9]*
+log/arboreto/arboreto_athaliana.o[0-9]*
+log/aracne/aracne_ap_sim.o[0-9]*
+log/aracne/aracne_ap_arabidopsis.o[0-9]*
+log/aracne/aracne_ap_yeast.o[0-9]*
