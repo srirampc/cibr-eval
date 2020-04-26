@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -N clr_yeast
+#PBS -l walltime=24:00:00
+#PBS -q swarm 
+#PBS -j oe
+
+date
+pwd
+
+bindir=/nv/hswarm1/schockalingam6/data2/CIBR/scripts/
+datafile=/nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/yeast_data.exp
+
+outbasedir=/nv/hswarm1/schockalingam6/data2/CIBR/output/clr
+ngenes=$(tail -n +2 $datafile | wc -l)
+nexpts=$(head -n 1 $datafile | wc -w)
+((nexpts--))
+((nexpts--))
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+outputdir=$outbasedir/${ngenes}.${nexpts}-${currenttime}
+mkdir -p $outputdir
+
+${bindir}/clr_exp.sh  $datafile ${outputdir}/output.tsv
+
+echo
+date
+
