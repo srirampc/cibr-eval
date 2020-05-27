@@ -4,6 +4,7 @@ import xml.dom.minidom as MDM
 import json
 import pandas as PD
 from Bio import Entrez
+import math
 
 def pretty_print(elem):
     mxml = MDM.parseString(CET.tostring(elem))
@@ -360,6 +361,11 @@ def project_info(prj_elem):
     rcounts = []
     rlengths = []
     rstddevs = []
+    rchanged = []   # if rlengths1 or rlengths2 is not 0 and rlengths was 0, or if "variable"
+    rlengths1 = []
+    rstddevs1 = []
+    rlengths2 = []
+    rstddevs2 = []
     for rnx in rsruns:
         raccs.append(rnx.get('accession'))
         rstats = rnx.find('Statistics')
@@ -386,17 +392,69 @@ def project_info(prj_elem):
             nbases = rbases.get('count')
         else:
             nbases = "0"
-        # length and stddev
+
+        # original length and stddev
         if rstats is not None and rstats.find('Read') is not None and rstats.find('Read').get('average') is not None:
             nlength = rstats.find('Read').get('average')
             nstddev = rstats.find('Read').get('stdev')
         else:
             nlength = "0"
             nstddev = "0"
+
+
+        nlength1 = "N/A"
+        nstddev1 = "N/A"
+        nlength2 = "N/A"
+        nstddev2 = "N/A"
+        lenmax = 0
+        if rstats is not None:
+            nrstr = rstats.get("nreads")
+            nr = 0
+            if nrstr is not None:
+                if nrstr == "variable":
+                    nlength1 = "var"
+                    nstddev1 = "var"
+                    nlength2 = "var"
+                    nstddev2 = "var"
+                    lenmax = 1
+                else:
+                    reads = rstats.findall('Read')
+                    if nrstr == "1":
+                        rd = reads[0]
+                        if rd.get('average') is not None:
+                            nlength1 = rd.get('average')
+                            nstddev1 = rd.get('stdev')
+                            lenmax = float(nlength1)
+                    elif nrstr == "2":
+                        rd = reads[0]
+                        if rd.get('average') is not None:
+                            nlength1 = rd.get('average')
+                            nstddev1 = rd.get('stdev')
+                            lenmax = float(nlength1)
+                        rd = reads[1]
+                        if rd.get('average') is not None:
+                            nlength2 = rd.get('average')
+                            nstddev2 = rd.get('stdev')
+                            lenmax = max([float(nlength1), float(nlength2)])
+
+        # first get the max.
+        if nlength != "0" and lenmax == 0:
+            nchanged = "2"
+        elif round(abs(float(nlength) - lenmax)) > 0:
+            nchanged = "1"
+        else:
+            nchanged = "0"
+        
         rspots.append(nreads)
         rcounts.append(nbases)
         rlengths.append(nlength)
         rstddevs.append(nstddev)
+        rchanged.append(nchanged)
+        rlengths1.append(nlength1)
+        rstddevs1.append(nstddev1)
+        rlengths2.append(nlength2)
+        rstddevs2.append(nstddev2)
+
     if rspots and any(x is None for x in rspots):
         print("RS : ", rspots)
         print(pretty_print(rset))
@@ -421,11 +479,23 @@ def project_info(prj_elem):
     if rstddevs and any(x is None for x in rstddevs):
         print("RSD 0 : ", rstddevs)
         print(pretty_print(rset))
+    # if rlengths2 and any(x == '' for x in rlengths2):
+    #     print("RL 1 : ", prj_data["Experiment.Accession"])
+    #     print(pretty_print(rset))
+    # if rlengths2 and any(x is None for x in rlengths2):
+    #     print("RL 1 : ", rlengths2)
+    #     print(pretty_print(rset))
+    # if rstddevs2 and any(x == '' for x in rstddevs2):
+    #     print("RSD 1 : ", prj_data["Experiment.Accession"])
+    #     print(pretty_print(rset))
+    # if rstddevs2 and any(x is None for x in rstddevs2):
+    #     print("RSD 1 : ", rstddevs2)
+    #     print(pretty_print(rset))
     prj_data["Experiment.TotalRuns"] = len(raccs)
     prj_data["Experiment.TotalSpots"] = str(sum([int(x) for x in rspots if len(x) > 0]))
     prj_data["Experiment.TotalBases"] = str(sum([int(x) for x in rcounts if len(x) > 0]))
     prj_runs = []
-    for zacc, zspot, zbase, zcount, zstdd in zip(raccs, rspots, rcounts, rlengths, rstddevs):
+    for zacc, zspot, zbase, zcount, zstdd, zchanged, zcount1, zstdd1, zcount2, zstdd2 in zip(raccs, rspots, rcounts, rlengths, rstddevs, rchanged, rlengths1, rstddevs1, rlengths2, rstddevs2):
         rzd = {}
         for key, val in prj_data.items():
             rzd[key] = val
@@ -434,6 +504,11 @@ def project_info(prj_elem):
         rzd["Run.NoBases"] = zbase
         rzd["Run.AvgReadLength"] = zcount
         rzd["Run.ReadLengthVariance"] = zstdd
+        rzd["Run.Changed"] = zchanged
+        rzd["Run.AvgReadLength1"] = zcount1
+        rzd["Run.ReadLengthVariance1"] = zstdd1
+        rzd["Run.AvgReadLength2"] = zcount2
+        rzd["Run.ReadLengthVariance2"] = zstdd2
         prj_runs.append(rzd)
     return prj_runs
 
@@ -489,6 +564,11 @@ def load_aradf(json_file):
                 'Run.URL',
                 'Run.AvgReadLength',
                 'Run.ReadLengthVariance',
+                'Run.Changed',
+                'Run.AvgReadLength1',
+                'Run.ReadLengthVariance1',
+                'Run.AvgReadLength2',
+                'Run.ReadLengthVariance2',
                 'Experiment.Design',
                 'Experiment.Instrument',
                 'Experiment.Lib.Strategy',
@@ -533,7 +613,9 @@ def select_workflow_dsets(aradfin, rlerr=5):
         "Experiment.Accession", "Experiment.Title", "Experiment.URL",
         "Experiment.TotalRuns", "Experiment.TotalSpots", "Experiment.TotalBases",
         "Run.Accession", "Run.NoSpots", "Run.NoBases",
-        "Run.AvgReadLength", "Run.ReadLengthVariance", "Run.URL",
+        "Run.AvgReadLength", "Run.ReadLengthVariance", "Changed",
+        "Run.AvgReadLength1", "Run.ReadLengthVariance1", 
+        "Run.AvgReadLength2", "Run.ReadLengthVariance2", "Run.URL",
         "Experiment.Design", "Experiment.Instrument", "Experiment.Lib.Strategy",
         "Experiment.Lib.Source", "Experiment.Lib.Select", "Experiment.Lib.Layout",
         "Sample.Accession", "Sample.Organism",
@@ -548,11 +630,18 @@ def select_workflow_dsets(aradfin, rlerr=5):
                       "Run.Accession" : "Run",
                       "Run.NoSpots" : "NoSpots",
                       "Run.AvgReadLength" : "AvgReadLength",
-                      "Run.ReadLengthVariance" : "ReadLengthVariance"}
+                      "Run.ReadLengthVariance" : "ReadLengthVariance",
+                      "Run.Changed" : "Changed",
+                      "Run.AvgReadLength1" : "AvgReadLength1",
+                      "Run.ReadLengthVariance1" : "ReadLengthVariance1",                      
+                      "Run.AvgReadLength2" : "AvgReadLength2",
+                      "Run.ReadLengthVariance2" : "ReadLengthVariance2"}
     final_order = ["Layout", "Platform", "Length", "NoDatasets",
                    "Project", "Experiment", "Sample",
                    "Run", "NoSpots",
-                   "AvgReadLength", "ReadLengthVariance", "Run.URL"]
+                   "AvgReadLength", "ReadLengthVariance", "Changed",
+                   "AvgReadLength1", "ReadLengthVariance1", 
+                   "AvgReadLength2", "ReadLengthVariance2", "Run.URL"]
     arx2 = aradfin[(aradfin["Ecotype"].isin(['Col-0'])) &
                    (aradfin["Mutant"].isin(['WT']))]
     alldfs = []

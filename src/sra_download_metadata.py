@@ -21,8 +21,8 @@ def fetch_metadata(args):
     if not args.query_org: # len(args.query_org) == 0:
         data_utils.download_sra_metadata("(Arabidopsis thaliana[ORGN]) AND (transcriptomic[SRC])",
                                          "Athaliana_sra")
-        data_utils.download_sra_metadata("(Arabidopsis[ORGN]) AND (transcriptomic[SRC])",
-                                         "Arabidopsis_sra")
+        #data_utils.download_sra_metadata("(Arabidopsis[ORGN]) AND (transcriptomic[SRC])",
+        #                                 "Arabidopsis_sra")
     else:
         print(args.query_org)
         data_utils.download_sra_metadata(
