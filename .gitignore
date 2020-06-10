@@ -14,3 +14,6 @@ log/arboreto/arboreto_athaliana.o[0-9]*
 log/aracne/aracne_ap_sim.o[0-9]*
 log/aracne/aracne_ap_arabidopsis.o[0-9]*
 log/aracne/aracne_ap_yeast.o[0-9]*
+
+*.pyc
+__pycache__

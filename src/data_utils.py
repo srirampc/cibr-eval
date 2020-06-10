@@ -4,6 +4,7 @@ import xml.dom.minidom as MDM
 import json
 import pandas as PD
 from Bio import Entrez
+import math
 
 def pretty_print(elem):
     mxml = MDM.parseString(CET.tostring(elem))
@@ -200,6 +201,124 @@ def print_prj_elt(prj_elem):
     for xattr in smp.find('SAMPLE_ATTRIBUTES'):
         print(xattr.find('TAG').text, ": ", xattr.find('VALUE').text)
 
+def parse_sample_attributes(sattrs, prj_data):
+    
+    ecotype_list = [
+        'background',
+        'background cultivar',
+        'background ecotype',
+        'background strain',
+        'Cultivar',
+        'cultivar/background',
+        'ecotype',
+        'Ecotype',
+        'ecotype of arabidopsis thaliana',
+        'ecotype/background',
+        'ecotype/cultivar',
+        'genetic background ecotype',
+        'host ecotype',
+        'strain',
+        'strain/ecotype background',
+        'strain/ecotype',
+        'wild-type'
+    ]
+    tissue_list = [
+        'cell/tissue subtype',
+        'cell_type',
+        'tissue',
+        'Tissue',
+        'tissue age',
+        'tissue compartment',
+        'tissue source',
+        'tissue subtype',
+        'tissue type',
+        'tissue/cell type',
+        'tissue_type',
+        'tissues',
+        'tissus',
+        'organism part'
+    ]
+    stage_list = [
+        'age',
+        'Age',
+        'dev-stage',
+        'dev_stage',
+        'developemental stage',
+        'development stage',
+        'developmental satge',
+        'developmental stage',
+        'developmental stages',
+        'growth stage',
+        'plant developmental stage',
+        'seedling age',
+        'leaf age',
+        'leaf number/age',
+        'sample source'
+    ]
+    stress_list = [
+        'bacteria',
+        'bacteria presence',
+        'environmental stress',
+        'fungal isolate',
+        'growth condition',
+        'Growth condition',
+        'growth conditions',
+        'pathogen',
+        'pathogen strain',
+        'stress',
+        'stress conditions',
+        'stress_protocol',
+        'type of stress',
+        'viral infection',
+        'virulence',
+        'virus'
+    ]
+    treatment_list = [
+        'treament',
+        'treated with',
+        'treatment',
+        'Treatment',
+        'treatment time',
+        'treatment time point',
+        'treatment/conditions',
+        'treatments',
+        'Sample_condition',
+        'growth condition',
+        'Growth condition',
+        'growth conditions',
+        'condition'
+    ]
+
+    eco = None
+    tissue = None
+    stage = None
+    stress = None
+    treat = None
+    if sattrs is not None:
+        for tgn in sattrs:
+            tg0 = tgn.find('TAG')
+            tg0t = tg0.text if tg0 is not None else ''
+            tg1 = tgn.find('VALUE')
+            tg1t = tg1.text if tg1 is not None else None
+            
+            if tg0t in ecotype_list:
+                eco = tg1t if eco is None else eco + ";" + tg1t
+            elif tg0t in tissue_list:
+                tissue = tg1t if tissue is None else tissue + ";" + tg1t
+            elif tg0t in stage_list:
+                stage = tg1t if stage is None else stage + ";" + tg1t
+            elif tg0t in stress_list:
+                stress = tg1t if stress is None else stress + ";" + tg1t
+            elif tg0t in treatment_list:
+                treat = tg1t if treat is None else treat + ";" + tg1t
+
+    prj_data['Sample.Ecotype'] = eco if eco is not None else 'NA'
+    prj_data['Sample.Tissue'] = tissue if tissue is not None else 'NA'
+    prj_data['Sample.Stage'] = stage if stage is not None else 'NA'
+    prj_data["Sample.Stress"] = stress if stress is not None else 'NA'
+    prj_data["Sample.Treatment"] = treat if treat is not None else 'NA'
+    
+
 
 
 def project_info(prj_elem):
@@ -337,6 +456,10 @@ def project_info(prj_elem):
         else:
             prj_data["Sample.Organism"] = smp.find('SAMPLE_NAME').find('SCIENTIFIC_NAME').text
     # print smp.find('SAMPLE_NAME').find('COMMON_NAME').text
+
+    #
+    # sample attributes
+    #
     sattrs = smp.find('SAMPLE_ATTRIBUTES') if smp is not None else None
     sattx = []
     if sattrs is not None:
@@ -349,6 +472,9 @@ def project_info(prj_elem):
             tg3 = tg0.text if tg0.text is not None else "" + " : " + tg2 if tg2 is not None else ""
             sattx.append(tg3)
     prj_data["Sample.Attributes"] = " || ".join(sattx)
+    # Specific Columns.
+    parse_sample_attributes(sattrs, prj_data)
+
     #
     # Runs
     #
@@ -360,6 +486,11 @@ def project_info(prj_elem):
     rcounts = []
     rlengths = []
     rstddevs = []
+    rchanged = []   # if rlengths1 or rlengths2 is not 0 and rlengths was 0, or if "variable"
+    rlengths1 = []
+    rstddevs1 = []
+    rlengths2 = []
+    rstddevs2 = []
     for rnx in rsruns:
         raccs.append(rnx.get('accession'))
         rstats = rnx.find('Statistics')
@@ -386,17 +517,69 @@ def project_info(prj_elem):
             nbases = rbases.get('count')
         else:
             nbases = "0"
-        # length and stddev
+
+        # original length and stddev
         if rstats is not None and rstats.find('Read') is not None and rstats.find('Read').get('average') is not None:
             nlength = rstats.find('Read').get('average')
             nstddev = rstats.find('Read').get('stdev')
         else:
             nlength = "0"
             nstddev = "0"
+
+
+        nlength1 = "N/A"
+        nstddev1 = "N/A"
+        nlength2 = "N/A"
+        nstddev2 = "N/A"
+        lenmax = 0
+        if rstats is not None:
+            nrstr = rstats.get("nreads")
+            nr = 0
+            if nrstr is not None:
+                if nrstr == "variable":
+                    nlength1 = "var"
+                    nstddev1 = "var"
+                    nlength2 = "var"
+                    nstddev2 = "var"
+                    lenmax = 1
+                else:
+                    reads = rstats.findall('Read')
+                    if nrstr == "1":
+                        rd = reads[0]
+                        if rd.get('average') is not None:
+                            nlength1 = rd.get('average')
+                            nstddev1 = rd.get('stdev')
+                            lenmax = float(nlength1)
+                    elif nrstr == "2":
+                        rd = reads[0]
+                        if rd.get('average') is not None:
+                            nlength1 = rd.get('average')
+                            nstddev1 = rd.get('stdev')
+                            lenmax = float(nlength1)
+                        rd = reads[1]
+                        if rd.get('average') is not None:
+                            nlength2 = rd.get('average')
+                            nstddev2 = rd.get('stdev')
+                            lenmax = max([float(nlength1), float(nlength2)])
+
+        # first get the max.
+        if nlength != "0" and lenmax == 0:
+            nchanged = "2"
+        elif round(abs(float(nlength) - lenmax)) > 0:
+            nchanged = "1"
+        else:
+            nchanged = "0"
+        
         rspots.append(nreads)
         rcounts.append(nbases)
         rlengths.append(nlength)
         rstddevs.append(nstddev)
+        rchanged.append(nchanged)
+        rlengths1.append(nlength1)
+        rstddevs1.append(nstddev1)
+        rlengths2.append(nlength2)
+        rstddevs2.append(nstddev2)
+
     if rspots and any(x is None for x in rspots):
         print("RS : ", rspots)
         print(pretty_print(rset))
@@ -421,11 +604,23 @@ def project_info(prj_elem):
     if rstddevs and any(x is None for x in rstddevs):
         print("RSD 0 : ", rstddevs)
         print(pretty_print(rset))
+    # if rlengths2 and any(x == '' for x in rlengths2):
+    #     print("RL 1 : ", prj_data["Experiment.Accession"])
+    #     print(pretty_print(rset))
+    # if rlengths2 and any(x is None for x in rlengths2):
+    #     print("RL 1 : ", rlengths2)
+    #     print(pretty_print(rset))
+    # if rstddevs2 and any(x == '' for x in rstddevs2):
+    #     print("RSD 1 : ", prj_data["Experiment.Accession"])
+    #     print(pretty_print(rset))
+    # if rstddevs2 and any(x is None for x in rstddevs2):
+    #     print("RSD 1 : ", rstddevs2)
+    #     print(pretty_print(rset))
     prj_data["Experiment.TotalRuns"] = len(raccs)
     prj_data["Experiment.TotalSpots"] = str(sum([int(x) for x in rspots if len(x) > 0]))
     prj_data["Experiment.TotalBases"] = str(sum([int(x) for x in rcounts if len(x) > 0]))
     prj_runs = []
-    for zacc, zspot, zbase, zcount, zstdd in zip(raccs, rspots, rcounts, rlengths, rstddevs):
+    for zacc, zspot, zbase, zcount, zstdd, zchanged, zcount1, zstdd1, zcount2, zstdd2 in zip(raccs, rspots, rcounts, rlengths, rstddevs, rchanged, rlengths1, rstddevs1, rlengths2, rstddevs2):
         rzd = {}
         for key, val in prj_data.items():
             rzd[key] = val
@@ -434,6 +629,11 @@ def project_info(prj_elem):
         rzd["Run.NoBases"] = zbase
         rzd["Run.AvgReadLength"] = zcount
         rzd["Run.ReadLengthVariance"] = zstdd
+        rzd["Run.Changed"] = zchanged
+        rzd["Run.AvgReadLength1"] = zcount1
+        rzd["Run.ReadLengthVariance1"] = zstdd1
+        rzd["Run.AvgReadLength2"] = zcount2
+        rzd["Run.ReadLengthVariance2"] = zstdd2
         prj_runs.append(rzd)
     return prj_runs
 
@@ -489,6 +689,11 @@ def load_aradf(json_file):
                 'Run.URL',
                 'Run.AvgReadLength',
                 'Run.ReadLengthVariance',
+                'Run.Changed',
+                'Run.AvgReadLength1',
+                'Run.ReadLengthVariance1',
+                'Run.AvgReadLength2',
+                'Run.ReadLengthVariance2',
                 'Experiment.Design',
                 'Experiment.Instrument',
                 'Experiment.Lib.Strategy',
@@ -497,6 +702,8 @@ def load_aradf(json_file):
                 'Experiment.Lib.Layout',
                 'Sample.Accession', 'Sample.Organism',
                 'Sample.Title', 'Sample.Attributes',
+                'Sample.Ecotype', 'Sample.Tissue', 'Sample.Stage',
+                'Sample.Stress', 'Sample.Treatment',
                 'Sample.URL'
                ]
     aradf2 = aradf.drop_duplicates()
@@ -533,11 +740,16 @@ def select_workflow_dsets(aradfin, rlerr=5):
         "Experiment.Accession", "Experiment.Title", "Experiment.URL",
         "Experiment.TotalRuns", "Experiment.TotalSpots", "Experiment.TotalBases",
         "Run.Accession", "Run.NoSpots", "Run.NoBases",
-        "Run.AvgReadLength", "Run.ReadLengthVariance", "Run.URL",
+        "Run.AvgReadLength", "Run.ReadLengthVariance", "Changed",
+        "Run.AvgReadLength1", "Run.ReadLengthVariance1", 
+        "Run.AvgReadLength2", "Run.ReadLengthVariance2", "Run.URL",
         "Experiment.Design", "Experiment.Instrument", "Experiment.Lib.Strategy",
         "Experiment.Lib.Source", "Experiment.Lib.Select", "Experiment.Lib.Layout",
         "Sample.Accession", "Sample.Organism",
-        "Sample.Title", "Sample.Attributes", "Sample.URL",
+        "Sample.Title", "Sample.Attributes", 
+        'Sample.Ecotype', 'Sample.Tissue', 'Sample.Stage',
+        'Sample.Stress', 'Sample.Treatment',
+        "Sample.URL",
         "Ecotype", "Mutant"
     ]
     rename_columns = {"Experiment.Lib.Layout" : "Layout",
@@ -548,11 +760,18 @@ def select_workflow_dsets(aradfin, rlerr=5):
                       "Run.Accession" : "Run",
                       "Run.NoSpots" : "NoSpots",
                       "Run.AvgReadLength" : "AvgReadLength",
-                      "Run.ReadLengthVariance" : "ReadLengthVariance"}
+                      "Run.ReadLengthVariance" : "ReadLengthVariance",
+                      "Run.Changed" : "Changed",
+                      "Run.AvgReadLength1" : "AvgReadLength1",
+                      "Run.ReadLengthVariance1" : "ReadLengthVariance1",                      
+                      "Run.AvgReadLength2" : "AvgReadLength2",
+                      "Run.ReadLengthVariance2" : "ReadLengthVariance2"}
     final_order = ["Layout", "Platform", "Length", "NoDatasets",
                    "Project", "Experiment", "Sample",
                    "Run", "NoSpots",
-                   "AvgReadLength", "ReadLengthVariance", "Run.URL"]
+                   "AvgReadLength", "ReadLengthVariance", "Changed",
+                   "AvgReadLength1", "ReadLengthVariance1", 
+                   "AvgReadLength2", "ReadLengthVariance2", "Run.URL"]
     arx2 = aradfin[(aradfin["Ecotype"].isin(['Col-0'])) &
                    (aradfin["Mutant"].isin(['WT']))]
     alldfs = []
