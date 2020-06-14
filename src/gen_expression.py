@@ -4,9 +4,13 @@ import itertools
 import subprocess
 #from subprocess import Popen, PIPE
 
-HISAT_INDEX   = "../ref/hisat2/TAIR10_r47"
-STAR_INDEX    = "../ref/star/TAIR10_r47/"
+HISAT_INDEX   = "/nv/hswarm1/schockalingam6/data2/CIBR/data/ref/hisat2/TAIR10_r47"
+STAR_INDEX    = "/nv/hswarm1/schockalingam6/data2/CIBR/data/ref/star/TAIR10_r47/"
+SALMON_INDEX  = "/nv/hswarm1/schockalingam6/data2/CIBR/data/ref/athal_index"
+GTF_FILE      = "/nv/hswarm1/schockalingam6/data2/CIBR/data/ref/TAIR10_r47.gtf"
+
 SCRATCH_DIR   = "/scratch/"
+DEST_DIR      = "/nv/hswarm1/schockalingam6/data2/rna_seq/"
 
 FASTQ_DUMP_COMMAND  = "fastq-dump --gzip --split-files -I -O {} {}"
 HISAT_COMMAND = "hisat2 -x " + HISAT_INDEX +  " \
@@ -28,6 +32,21 @@ STAR_COMMAND_PAIRS = "STAR --genomeDir " + STAR_INDEX + " \
     --readFilesCommand gunzip -c \
     --runThreadN 8 --outSAMtype BAM SortedByCoordinate \
     --outFileNamePrefix {}"
+STRINGTIE_COMMAND = "stringtie {}.bam \
+     -G " + GTF_FILE + " -e -B \
+     -o {}/assemble.gtf"
+CUFFQUANT_COMMMAD = "cuffquant " + GTF_FILE + " \
+    {}.bam -p 8 --library-type fr-firststrand \
+    -o {}"
+SALMON_COMMAND = "salmon quant " + " \
+    -i " + SALMON_INDEX +  " -l A \
+    -r {}_1.fastq.gz --validateMappings \
+    -o {} -p 8"
+SALMON_COMMAND_PAIRS = "salmon quant " + " \
+    -i " + SALMON_INDEX +  " -l A \
+    -1 {}_1.fastq.gz -2 {}_2.fastq.gz \
+    --validateMappings \
+    -o {} -p 8"
 
 # from itertools
 def grouper(iterable, n, fillvalue=None):
@@ -42,7 +61,7 @@ def run_subproc_commands(cmd_list):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE) for cmd in cmd_list]
     ret_code = [proc.wait() for proc in proc_list]
-    return ret_code
+    return [str(x) for x in ret_code]
 
 def make_scratch_dirs(srr_lx, suffix=None): 
     if suffix is None:
@@ -51,7 +70,18 @@ def make_scratch_dirs(srr_lx, suffix=None):
         file_suffix = "/" + suffix
     return run_subproc_commands(
         [['mkdir', '-p', 
-         SCRATCH_DIR + srr_name + file_suffix] for srr_name in srr_lx])
+         SCRATCH_DIR + srr_name + file_suffix] 
+          for srr_name in srr_lx])
+
+def make_dest_dirs(srr_lx, suffix=None): 
+    if suffix is None:
+        file_suffix = ""
+    else:
+        file_suffix = "/" + suffix
+    return run_subproc_commands(
+        [['mkdir', '-p', 
+         DEST_DIR + srr_name + file_suffix] 
+          for srr_name in srr_lx])
 
 def remove_scratch_files(srr_lx, pattern, suffix=None): 
     if suffix is None:
@@ -63,12 +93,19 @@ def remove_scratch_files(srr_lx, pattern, suffix=None):
          SCRATCH_DIR + srr_name + file_suffix + pattern]
           for srr_name in srr_lx])
 
+def copy_dest_dir(srr_lx, file_suffix):
+    return run_subproc_commands([
+        ['cp', '-r', 
+         SCRATCH_DIR + srr_name + file_suffix,
+         DEST_DIR + srr_name ]
+          for srr_name in srr_lx])
+
 def download_fastq(srr_lx):
-    cmds_list = [
+    cmd_list = [
         FASTQ_DUMP_COMMAND.format(
             SCRATCH_DIR + srr_name, 
             srr_name).split() for srr_name in srr_lx]
-    run_subproc_commands(cmds_list)
+    run_subproc_commands(cmd_list)
 
 def run_hisat2(srr_lx):
 # /usr/bin/time -v hisat2 -x ../ref/hisat2/TAIR10_r47 -U ${x}_1.fastq.gz \
@@ -88,7 +125,7 @@ def run_hisat2(srr_lx):
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name
         ).split() for srr_name in srr_lx ]
     ret_codes2 = run_subproc_commands(cmd_list) 
-    return [x + y for x,y in zip(ret_codes, ret_codes2)]
+    return [x + ',' + y for x,y in zip(ret_codes, ret_codes2)]
 
 def run_star(srr_lx):
 # /usr/bin/time -v STAR --genomeDir ../ref/star/TAIR10_r47/ \
@@ -119,7 +156,7 @@ def run_hisat2_paired(srr_lx):
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name
         ).split() for srr_name in srr_lx ]
     ret_codes2 = run_subproc_commands(cmd_list)
-    return [x + y for x,y in zip(ret_codes, ret_codes2)]
+    return [x + ',' + y for x,y in zip(ret_codes, ret_codes2)]
 
 def run_star_paired(srr_lx):
     make_scratch_dirs(srr_lx, "star")
@@ -130,8 +167,80 @@ def run_star_paired(srr_lx):
             SCRATCH_DIR + srr_name + "/star/" ).split() for srr_name in srr_lx]
     return run_subproc_commands(cmd_list)
 
+
+def run_cufflinks_hisat2(srr_lx):
+    make_scratch_dirs(srr_lx, "cufflinks/hisat2/")
+# mkdir -p cufflinks/hisat2/${x}/
+# /usr/bin/time -v cuffquant ../ref/TAIR10_r47.gtf \
+#         {}.bam -p 8 --library-type fr-firststrand \
+#         -o cufflinks/hisat2/${x}/ >> cuff_rall.log 2>&1
+    cmd_list = [
+        CUFFQUANT_COMMMAD.format(
+            SCRATCH_DIR + srr_name + "/hisat2/" + srr_name + ".srt",
+            SCRATCH_DIR + srr_name + "/cufflinks/hisat2/"
+        ).split() for srr_name in srr_lx]
+    return run_subproc_commands(cmd_list)
+
+def run_cufflinks_star(srr_lx):
+# mkdir -p cufflinks/star/${x}/
+# /usr/bin/time -v cuffquant ../ref/TAIR10_r47.gtf \
+#         {}.bam -p 8 \
+#         --library-type fr-firststrand \
+#         -o cufflinks/star/${x}/ >> cuff_rall.log 2>&1
+    cmd_list = [
+        CUFFQUANT_COMMMAD.format(
+            SCRATCH_DIR + srr_name + "/star/Aligned.sortedByCoord.out",
+            SCRATCH_DIR + srr_name + "/cufflinks/hisat2/"
+        ).split() for srr_name in srr_lx]
+    return run_subproc_commands(cmd_list)
+
+def run_stringtie_hisat2(srr_lx):
+    # stringtie hisat2/SRR6767635.srt.bam -G ../ref/TAIR10_r47.gtf -e -B -o stringtie/hisat2/SRR6767635/assemble.gtf
+    make_scratch_dirs(srr_lx, "stringtie/hisat2/")
+    cmd_list = [
+        STRINGTIE_COMMAND.format(
+            SCRATCH_DIR + srr_name + "/hisat2/" + srr_name + ".srt",
+            SCRATCH_DIR + srr_name + "/stringtie/hisat2/"
+        ).split() for srr_name in srr_lx]
+    return run_subproc_commands(cmd_list)
+
+def run_stringtie_star(srr_lx):
+    # stringtie star/SRR6767637/Aligned.sortedByCoord.out.bam -G ../ref/TAIR10_r47.gtf -e -B -o stringtie/star/SRR6767637/assemble.gtf
+    make_scratch_dirs(srr_lx, "stringtie/star/")
+    cmd_list = [
+        STRINGTIE_COMMAND.format(
+            SCRATCH_DIR + srr_name + "/star/Aligned.sortedByCoord.out",
+            SCRATCH_DIR + srr_name + "/stringtie/star/"
+        ).split() for srr_name in srr_lx]
+    return run_subproc_commands(cmd_list)
+
+def run_salmon(srr_lx):
+    # salmon quant -i ../ref/athal_index -l A -r SRR847501_1.fastq.gz --validateMappings -o salmon/SRR847501_quant -p 8
+    make_scratch_dirs(srr_lx, "salmon/")
+    cmd_list = [
+        SALMON_COMMAND.format(
+            SCRATCH_DIR + srr_name + "/" + srr_name,
+            SCRATCH_DIR + srr_name + "/salmon/"
+        ).split() for srr_name in srr_lx]
+    return run_subproc_commands(cmd_list)
+
+def run_salmon_paired(srr_lx):
+    # salmon quant -i ../ref/athal_index -l A -r SRR847501_1.fastq.gz --validateMappings -o salmon/SRR847501_quant -p 8
+    make_scratch_dirs(srr_lx, "salmon/")
+    cmd_list = [
+        SALMON_COMMAND_PAIRS.format(
+            SCRATCH_DIR + srr_name + "/" + srr_name,
+            SCRATCH_DIR + srr_name + "/" + srr_name,
+            SCRATCH_DIR + srr_name + "/salmon/"
+        ).split() for srr_name in srr_lx]
+    return run_subproc_commands(cmd_list)
+
 def copy_results(srr_lx):
-    pass
+    make_dest_dirs(srr_lx)
+    copy_dest_dir(srr_lx, "cufflinks")
+    copy_dest_dir(srr_lx, "stringtie")
+    copy_dest_dir(srr_lx, "salmon")
+
 
 def run_gene_expr(srr_lx, paired_flag):
     make_scratch_dirs(srr_lx)
@@ -142,13 +251,16 @@ def run_gene_expr(srr_lx, paired_flag):
     else:
         run_hisat2(srr_lx)
         run_star(srr_lx)
-    # run_cufflinks_hisat2(srr_lx)
-    # run_cufflinks_star(srr_lx)
-    # run_stringtie_hisat2(srr_lx)
-    # run_stringtie_star(srr_lx)
-    # run_salmon(srr_lx)
+    run_cufflinks_hisat2(srr_lx)
+    run_cufflinks_star(srr_lx)
+    run_stringtie_hisat2(srr_lx)
+    run_stringtie_star(srr_lx)
+    if paired_flag:
+        run_salmon_paired(srr_lx)
+    else:
+        run_salmon(srr_lx)
     copy_results(srr_lx)
-    remove_scratch_files(srr_lx, "*.fastq.gz")
+    #remove_scratch_files(srr_lx, "*.fastq.gz")
 
 def run(input_file, output_file, paired_flag):
     comm = MPI.COMM_WORLD
