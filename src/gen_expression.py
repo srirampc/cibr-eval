@@ -1,5 +1,5 @@
 import argparse
-import mpi4py import MPI
+from mpi4py import MPI
 import itertools
 import subprocess
 #from subprocess import Popen, PIPE
@@ -8,7 +8,7 @@ HISAT_INDEX   = "../ref/hisat2/TAIR10_r47"
 STAR_INDEX    = "../ref/star/TAIR10_r47/"
 SCRATCH_DIR   = "/scratch/"
 
-FASTQ_DUMP_COMMAND  = "fastq_dump --gzip --split-files -I -O {} {}"
+FASTQ_DUMP_COMMAND  = "fastq-dump --gzip --split-files -I -O {} {}"
 HISAT_COMMAND = "hisat2 -x " + HISAT_INDEX +  " \
     -U {}_1.fastq.gz \
     -p 8 -t --new-summary \
@@ -46,18 +46,18 @@ def run_subproc_commands(cmd_list):
 
 def make_scratch_dirs(srr_lx, suffix=None): 
     if suffix is None:
-        file_suffix = "/" + suffix
-    else:
         file_suffix = ""
+    else:
+        file_suffix = "/" + suffix
     return run_subproc_commands(
         [['mkdir', '-p', 
          SCRATCH_DIR + srr_name + file_suffix] for srr_name in srr_lx])
 
 def remove_scratch_files(srr_lx, pattern, suffix=None): 
     if suffix is None:
-        file_suffix = "/" + suffix + "/"
-    else:
         file_suffix = ""
+    else:
+        file_suffix = "/" + suffix + "/"
     return run_subproc_commands([
         ['rm', '-rf', 
          SCRATCH_DIR + srr_name + file_suffix + pattern]
