@@ -11,42 +11,48 @@ GTF_FILE      = "/nv/hswarm1/schockalingam6/data2/CIBR/data/ref/TAIR10_r47.gtf"
 
 SCRATCH_DIR   = "/scratch/"
 DEST_DIR      = "/nv/hswarm1/schockalingam6/data2/rna_seq/"
+GROUP_SIZE    = 1
+NUM_THREADS   = '1'
 
 FASTQ_DUMP_COMMAND  = "fastq-dump --gzip --split-files -I -O {} {}"
 HISAT_COMMAND = "hisat2 -x " + HISAT_INDEX +  " \
     -U {}_1.fastq.gz \
-    -p 8 -t --new-summary \
+    -p " + NUM_THREADS + " -t --new-summary \
     -S {}.sam"
 STAR_COMMAND  = "STAR --genomeDir " + STAR_INDEX + " \
     --readFilesIn {}_1.fastq.gz \
     --readFilesCommand gunzip -c \
-    --runThreadN 8 --outSAMtype BAM SortedByCoordinate \
+    --runThreadN " + NUM_THREADS + " \
+    --outSAMtype BAM SortedByCoordinate \
     --outFileNamePrefix {}"
-SAMTOOLS_COMMAND    = "samtools sort -@ 8 -o {}.srt.bam {}.sam"
+SAMTOOLS_COMMAND    = "samtools sort \
+    -@ " + NUM_THREADS + " \
+    -o {}.srt.bam {}.sam"
 HISAT_COMMAND_PAIRS = "hisat2 -x " + HISAT_INDEX +  " \
     -1 {}_1.fastq.gz -2 {}_2.fastq.gz \
-    -p 8 -t --new-summary \
+    -p " + NUM_THREADS + " -t --new-summary \
     -S {}.sam"
 STAR_COMMAND_PAIRS = "STAR --genomeDir " + STAR_INDEX + " \
     --readFilesIn {}_1.fastq.gz,{}_2.fastq.gz \
     --readFilesCommand gunzip -c \
-    --runThreadN 8 --outSAMtype BAM SortedByCoordinate \
+    --runThreadN " + NUM_THREADS + " \
+    --outSAMtype BAM SortedByCoordinate \
     --outFileNamePrefix {}"
 STRINGTIE_COMMAND = "stringtie {}.bam \
      -G " + GTF_FILE + " -e -B \
      -o {}/assemble.gtf"
 CUFFQUANT_COMMMAD = "cuffquant " + GTF_FILE + " \
-    {}.bam -p 8 --library-type fr-firststrand \
-    -o {}"
+    {}.bam -p " + NUM_THREADS + " \
+    --library-type fr-firststrand -o {}"
 SALMON_COMMAND = "salmon quant " + " \
     -i " + SALMON_INDEX +  " -l A \
     -r {}_1.fastq.gz --validateMappings \
-    -o {} -p 8"
+    -o {} -p " + NUM_THREADS 
 SALMON_COMMAND_PAIRS = "salmon quant " + " \
     -i " + SALMON_INDEX +  " -l A \
     -1 {}_1.fastq.gz -2 {}_2.fastq.gz \
     --validateMappings \
-    -o {} -p 8"
+    -o {} -p " + NUM_THREADS
 
 # from itertools
 def grouper(iterable, n, fillvalue=None):
@@ -244,22 +250,27 @@ def copy_results(srr_lx):
 
 def run_gene_expr(srr_lx, paired_flag):
     make_scratch_dirs(srr_lx)
-    download_fastq(srr_lx)
+    rx = download_fastq(srr_lx)
     if paired_flag:
-        run_hisat2_paired(srr_lx)
-        run_star_paired(srr_lx)
+        rx += run_hisat2_paired(srr_lx)
+        rx += run_star_paired(srr_lx)
     else:
-        run_hisat2(srr_lx)
-        run_star(srr_lx)
-    run_cufflinks_hisat2(srr_lx)
-    run_cufflinks_star(srr_lx)
-    run_stringtie_hisat2(srr_lx)
-    run_stringtie_star(srr_lx)
+        rx += run_hisat2(srr_lx)
+        rx += run_star(srr_lx)
+    rx += run_cufflinks_hisat2(srr_lx)
+    rx += run_cufflinks_star(srr_lx)
+    rx += run_stringtie_hisat2(srr_lx)
+    rx += run_stringtie_star(srr_lx)
     if paired_flag:
-        run_salmon_paired(srr_lx)
+        rx += run_salmon_paired(srr_lx)
     else:
-        run_salmon(srr_lx)
+        rx += run_salmon(srr_lx)
     copy_results(srr_lx)
+    srr_size = len(srr_lx)
+    return [[srr_lx[ix]] + 
+            list(itertools.islice(rx, ix, 
+                    None, srr_size))
+                for ix in range(srr_size)]
     #remove_scratch_files(srr_lx, "*.fastq.gz")
 
 def run(input_file, output_file, paired_flag):
@@ -269,10 +280,10 @@ def run(input_file, output_file, paired_flag):
     with open(input_file) as fx:
         srr_lines = [l.strip() for l in fx.readlines()]
     srr_list = list(itertools.islice(srr_lines, rank, None, size))
-    grp_srr = [list(x) for x in grouper(srr_list, 3)]
+    grp_srr = [list(x) for x in grouper(srr_list, GROUP_SIZE)]
     for srr_lx in grp_srr:
         srr_lx = [x for x in srr_lx if x is not None]
-        run_gene_expr(srr_lx, paired_flag)
+        rx = run_gene_expr(srr_lx, paired_flag)
 
     
 
