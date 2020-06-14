@@ -281,10 +281,15 @@ def run(input_file, output_file, paired_flag):
         srr_lines = [l.strip() for l in fx.readlines()]
     srr_list = list(itertools.islice(srr_lines, rank, None, size))
     grp_srr = [list(x) for x in grouper(srr_list, GROUP_SIZE)]
+    ret_codes = ""
     for srr_lx in grp_srr:
         srr_lx = [x for x in srr_lx if x is not None]
         rx = run_gene_expr(srr_lx, paired_flag)
-
+        ret_codes += "\t".join(rx) + "\n"
+    ret_codes_all = None
+    comm.Gather(ret_codes, ret_codes_all, root=0)
+    if rank == 0:
+        print(ret_codes_all)
     
 
 def main():
