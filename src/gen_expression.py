@@ -36,44 +36,39 @@ def grouper(iterable, n, fillvalue=None):
     args = [iter(iterable)] * n
     return itertools.zip_longest(*args, fillvalue=fillvalue)
 
+def run_subproc_commands(cmd_list):
+    proc_list = [
+        subprocess.Popen(cmd, 
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE) for cmd in cmd_list]
+    ret_code = [proc.wait() for proc in proc_list]
+    return ret_code
+
 def make_scratch_dirs(srr_lx, suffix=None): 
     if suffix is None:
         file_suffix = "/" + suffix
     else:
         file_suffix = ""
-    proc_list = [subprocess.Popen(
-        ['mkdir', '-p', 
-         SCRATCH_DIR + srr_name + file_suffix],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE) for srr_name in srr_lx]
-    for proc in proc_list:
-        proc.wait()     
+    return run_subproc_commands(
+        [['mkdir', '-p', 
+         SCRATCH_DIR + srr_name + file_suffix] for srr_name in srr_lx])
 
 def remove_scratch_files(srr_lx, pattern, suffix=None): 
     if suffix is None:
         file_suffix = "/" + suffix + "/"
     else:
         file_suffix = ""
-    proc_list = [subprocess.Popen(
+    return run_subproc_commands([
         ['rm', '-rf', 
-         SCRATCH_DIR + srr_name + file_suffix + pattern],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE) for srr_name in srr_lx]
-    for proc in proc_list:
-        proc.wait()     
-
-def run_commands(cmds_list):
-    procs_list = [
-        subprocess.Popen(cmd, 
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE) for cmd in cmds_list]
-    for proc in procs_list:
-        proc.wait()     
+         SCRATCH_DIR + srr_name + file_suffix + pattern]
+          for srr_name in srr_lx])
 
 def download_fastq(srr_lx):
     cmds_list = [
         FASTQ_DUMP_COMMAND.format(
             SCRATCH_DIR + srr_name, 
             srr_name).split() for srr_name in srr_lx]
-    run_commands(cmds_list)
+    run_subproc_commands(cmds_list)
 
 def run_hisat2(srr_lx):
 # /usr/bin/time -v hisat2 -x ../ref/hisat2/TAIR10_r47 -U ${x}_1.fastq.gz \
@@ -82,17 +77,18 @@ def run_hisat2(srr_lx):
 # /usr/bin/time -v samtools sort -@ 8 -o /scratch/${x}.srt.bam \
 #         /scratch/${x}.sam 2>>hisat2_r1.log
     make_scratch_dirs(srr_lx, "hisat2")
-    cmds_list = [
+    cmd_list = [
         HISAT_COMMAND.format(
             SCRATCH_DIR + srr_name + "/" + srr_name, 
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name).split() for srr_name in srr_lx]
-    run_commands(cmds_list)
-    cmds_list = [
+    ret_codes = run_subproc_commands(cmd_list)
+    cmd_list = [
         SAMTOOLS_COMMAND.format(
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name,
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name
         ).split() for srr_name in srr_lx ]
-    run_commands(cmds_list)
+    ret_codes2 = run_subproc_commands(cmd_list) 
+    return [x + y for x,y in zip(ret_codes, ret_codes2)]
 
 def run_star(srr_lx):
 # /usr/bin/time -v STAR --genomeDir ../ref/star/TAIR10_r47/ \
@@ -103,35 +99,39 @@ def run_star(srr_lx):
 # rm -rf star/${x}/
 # /usr/bin/time -v mv /scratch/${x} star/  >>star_r1.log 2>&1
     make_scratch_dirs(srr_lx, "star")
-    cmds_list = [
+    cmd_list = [
         STAR_COMMAND.format(
             SCRATCH_DIR + srr_name + "/" + srr_name, 
             SCRATCH_DIR + srr_name + "/star/" ).split() for srr_name in srr_lx]
-    run_commands(cmds_list)
+    return run_subproc_commands(cmd_list)
 
 def run_hisat2_paired(srr_lx):
     make_scratch_dirs(srr_lx, "hisat2")
-    cmds_list = [
+    cmd_list = [
         HISAT_COMMAND_PAIRS.format(
             SCRATCH_DIR + srr_name + "/" + srr_name,
             SCRATCH_DIR + srr_name + "/" + srr_name,
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name).split() for srr_name in srr_lx]
-    run_commands(cmds_list)
-    cmds_list = [
+    ret_codes = run_subproc_commands(cmd_list)
+    cmd_list = [
         SAMTOOLS_COMMAND.format(
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name,
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name
         ).split() for srr_name in srr_lx ]
-    run_commands(cmds_list)
+    ret_codes2 = run_subproc_commands(cmd_list)
+    return [x + y for x,y in zip(ret_codes, ret_codes2)]
 
 def run_star_paired(srr_lx):
     make_scratch_dirs(srr_lx, "star")
-    cmds_list = [
+    cmd_list = [
         STAR_COMMAND_PAIRS.format(
             SCRATCH_DIR + srr_name + "/" + srr_name, 
             SCRATCH_DIR + srr_name + "/" + srr_name, 
             SCRATCH_DIR + srr_name + "/star/" ).split() for srr_name in srr_lx]
-    run_commands(cmds_list)
+    return run_subproc_commands(cmd_list)
+
+def copy_results(srr_lx):
+    pass
 
 def run_gene_expr(srr_lx, paired_flag):
     make_scratch_dirs(srr_lx)
@@ -147,6 +147,7 @@ def run_gene_expr(srr_lx, paired_flag):
     # run_stringtie_hisat2(srr_lx)
     # run_stringtie_star(srr_lx)
     # run_salmon(srr_lx)
+    copy_results(srr_lx)
     remove_scratch_files(srr_lx, "*.fastq.gz")
 
 def run(input_file, output_file, paired_flag):
