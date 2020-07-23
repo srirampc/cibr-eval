@@ -1,0 +1,12 @@
+{
+"DATA_DIR" : "/nv/hswarm1/schockalingam6/data2/CIBR/datasets/yeast/",
+"OUTPUT_DIR" : "/nv/hswarm1/schockalingam6/data2/CIBR/output/inferelator/5716.2577-2020.03.27-10.50.47",
+"EXPRESSION_FILE_NAME" : "yeast_data.tsv",
+"_META_DATA_FILE_NAME" : "None",
+"PRIORS_FILE_NAME" : "yeast-tf-prior.tsv",
+"_TF_LIST_FILE_NAME" : "tf_names_restrict.tsv",
+"NUM_BOOTSTRAPS" : "1",
+"TF_LIST_FILE_NAME" : "yeast_tf_names.tsv",
+"RUN_METHOD" : ["FINAL"],
+"EMPTY_LINE" : "XXX"
+}
