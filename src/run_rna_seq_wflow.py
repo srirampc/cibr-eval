@@ -63,18 +63,58 @@ def grouper(iterable, n, fillvalue=None):
     args = [iter(iterable)] * n
     return itertools.zip_longest(*args, fillvalue=fillvalue)
 
-def run_subproc_commands(cmd_list, sout=subprocess.PIPE,
-                         serr=subprocess.PIPE):
-    proc_list = [
-        subprocess.Popen(cmd, 
-            stdout=sout,
-            stderr=serr) for cmd in cmd_list]
+def open_file(fx):
+    try:
+        rfx = open(fx)
+    except:
+        rfx = subprocess.PIPE
+    return rfx
+
+def close_file(fx):
+    try:
+        close(fx)
+    except:
+        pass
+
+def start_process(cmd, sout=None, serr=None, time_it=False):
+    if time_it:
+        return subprocess.Popen(['/usr/bin/time', '-v'] + cmd, 
+              stdout=sout,
+              stderr=serr) 
+    else:
+        return subprocess.Popen(cmd, 
+              stdout=sout,
+              stderr=serr) 
+
+def run_subproc_commands(cmd_list, sout_fnames=None, 
+                         serr_fnames=None, time_it=False):
+    if sout_fnames is None:
+        sout_buf = [subprocess.PIPE for _ in cmd_list]
+    else:
+        sout_buf = [open_file(fx) for fx in sout_fnames]
+    if serr_fnames is None:
+        serr_buf = [subprocess.PIPE for _ in cmd_list]
+    else:
+        serr_buf = [None for _ in serr_fnames]
+        for ix, fx in enumerate(serr_fnames):
+            if sout_fnames is None or fx != sout_fnames[ix]:
+                serr_buf[ix] = open_file(fx)
+            else:
+                serr_buf[ix] = sout_buf[ix]
+    proc_list = [start_process(cmd, sout, serr, time_it) 
+                 for cmd, sout, serr in zip(cmd_list, sout_buf, serr_buf)]
     ret_code = [proc.wait() for proc in proc_list]
+    if sout_fnames is not None:
+        for sfx in sout_buf:
+          close_file(sfx) 
+    if serr_fnames is not None:
+        for sfx in serr_buf:
+          close_file(sfx) 
     return [str(x) for x in ret_code]
 
-def run_flag_stat(bam_lx, logfile):
-    cmd_list = [["samtools", "flagstat", bfx] for bfx in bam_lx]
-    return run_subproc_commands(cmd_list, logfile)
+def run_flag_stat(bam_fnames, log_fnames):
+    cmd_list = [["samtools", "flagstat", bfx] for bfx in bam_fnames]
+    return run_subproc_commands(cmd_list, log_fnames)
 
 def make_scratch_dirs(srr_lx, suffix=None): 
     if suffix is None:
@@ -117,25 +157,29 @@ def download_fastq(srr_lx):
     srr_fn = [SCRATCH_DIR + srr_name + "/" + srr_name + "_1.fastq.gz" 
               for srr_name in srr_lx]
     srr_fl = [os.path.isfile(fx) for fx in srr_fn]
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "download_fastq.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         FASTQ_DUMP_COMMAND.format(
             SCRATCH_DIR + srr_name, 
             srr_name).split() 
          if srr_fl[ix] is False else ["ls", srr_fn[ix]] 
           for ix, srr_name in enumerate(srr_lx)]
-    return run_subproc_commands(cmd_list)
+    return run_subproc_commands(cmd_list, log_fnames)
 
 def run_hisat2_flagstat(srr_lx):
-    for srr_name in srr_lx:
-        bam_fname = SCRATCH_DIR + srr_name + "/hisat2/" + srr_name + ".srt.bam"
-        with open(SCRATCH_DIR + srr_name + "/log/hisat2.log", 'w') as lfx:
-            run_flag_stat([bam_fname], lfx)
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "hisat2_flagstat.log"
+                  for srr_name in srr_lx]
+    bam_fnames = [SCRATCH_DIR + srr_name + "/hisat2/" + srr_name + ".srt.bam"
+                  for srr_name in srr_lx]
+    run_flag_stat(bam_fnames, log_fnames)
 
 def run_star_flagstat(srr_lx):
-    for srr_name in srr_lx:
-        bam_fname = SCRATCH_DIR + srr_name + "/star/Aligned.sortedByCoord.out.bam"
-        with open(SCRATCH_DIR + srr_name + "/log/star.log", 'w') as lfx:
-            run_flag_stat([bam_fname], lfx)
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "star_flagstat.log"
+                  for srr_name in srr_lx]
+    bam_fnames = [SCRATCH_DIR + srr_name + "/star/Aligned.sortedByCoord.out.bam"
+                  for srr_name in srr_lx]
+    run_flag_stat(bam_fnames, log_fnames)
 
 def run_hisat2(srr_lx):
 # /usr/bin/time -v hisat2 -x ../ref/hisat2/TAIR10_r47 -U ${x}_1.fastq.gz \
@@ -144,17 +188,21 @@ def run_hisat2(srr_lx):
 # /usr/bin/time -v samtools sort -@ 8 -o /scratch/${x}.srt.bam \
 #         /scratch/${x}.sam 2>>hisat2_r1.log
     make_scratch_dirs(srr_lx, "hisat2")
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "hisat2_run.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         HISAT_COMMAND.format(
             SCRATCH_DIR + srr_name + "/" + srr_name, 
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name).split() for srr_name in srr_lx]
-    ret_codes = run_subproc_commands(cmd_list)
+    ret_codes = run_subproc_commands(cmd_list, log_fnames)
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "hisat2_samtools.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         SAMTOOLS_COMMAND.format(
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name,
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name
         ).split() for srr_name in srr_lx ]
-    ret_codes2 = run_subproc_commands(cmd_list) 
+    ret_codes2 = run_subproc_commands(cmd_list, log_fnames) 
     run_hisat2_flagstat(srr_lx)
     return [x + ',' + y for x,y in zip(ret_codes, ret_codes2)]
 
@@ -167,39 +215,47 @@ def run_star(srr_lx):
 # rm -rf star/${x}/
 # /usr/bin/time -v mv /scratch/${x} star/  >>star_r1.log 2>&1
     make_scratch_dirs(srr_lx, "star")
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "star_run.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         STAR_COMMAND.format(
             SCRATCH_DIR + srr_name + "/" + srr_name, 
             SCRATCH_DIR + srr_name + "/star/" ).split() for srr_name in srr_lx]
-    ret_codes = run_subproc_commands(cmd_list)
+    ret_codes = run_subproc_commands(cmd_list, log_fnames)
     run_star_flagstat(srr_lx)
     return ret_codes
 
 def run_hisat2_paired(srr_lx):
     make_scratch_dirs(srr_lx, "hisat2")
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "hisat_run.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         HISAT_COMMAND_PAIRS.format(
             SCRATCH_DIR + srr_name + "/" + srr_name,
             SCRATCH_DIR + srr_name + "/" + srr_name,
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name).split() for srr_name in srr_lx]
-    ret_codes = run_subproc_commands(cmd_list)
+    ret_codes = run_subproc_commands(cmd_list, log_fnames)
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "hisat2_samtools.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         SAMTOOLS_COMMAND.format(
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name,
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name
         ).split() for srr_name in srr_lx ]
-    ret_codes2 = run_subproc_commands(cmd_list)
+    ret_codes2 = run_subproc_commands(cmd_list, log_fnames)
     run_hisat2_flagstat(srr_lx)
     return [x + ',' + y for x,y in zip(ret_codes, ret_codes2)]
 
 def run_star_paired(srr_lx):
     make_scratch_dirs(srr_lx, "star")
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "star_run.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         STAR_COMMAND_PAIRS.format(
             SCRATCH_DIR + srr_name + "/" + srr_name, 
             SCRATCH_DIR + srr_name + "/" + srr_name, 
             SCRATCH_DIR + srr_name + "/star/" ).split() for srr_name in srr_lx]
-    ret_codes = run_subproc_commands(cmd_list)
+    ret_codes = run_subproc_commands(cmd_list, log_fnames)
     run_star_flagstat(srr_lx)
     return ret_codes
 
@@ -210,12 +266,14 @@ def run_cufflinks_hisat2(srr_lx):
 #         {}.bam -p 8 --library-type fr-firststrand \
 #         -o cufflinks/hisat2/${x}/ >> cuff_rall.log 2>&1
     make_scratch_dirs(srr_lx, "cufflinks/hisat2/")
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "cuffquant_hisat2.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         CUFFQUANT_COMMMAD.format(
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name + ".srt",
             SCRATCH_DIR + srr_name + "/cufflinks/hisat2/"
         ).split() for srr_name in srr_lx]
-    return run_subproc_commands(cmd_list)
+    return run_subproc_commands(cmd_list, log_fnames)
 
 def run_cufflinks_star(srr_lx):
 # mkdir -p cufflinks/star/${x}/
@@ -224,55 +282,65 @@ def run_cufflinks_star(srr_lx):
 #         --library-type fr-firststrand \
 #         -o cufflinks/star/${x}/ >> cuff_rall.log 2>&1
     make_scratch_dirs(srr_lx, "cufflinks/star/")
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "cuffquant_star.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         CUFFQUANT_COMMMAD.format(
             SCRATCH_DIR + srr_name + "/star/Aligned.sortedByCoord.out",
             SCRATCH_DIR + srr_name + "/cufflinks/star/"
         ).split() for srr_name in srr_lx]
-    return run_subproc_commands(cmd_list)
+    return run_subproc_commands(cmd_list, log_fnames)
 
 def run_stringtie_hisat2(srr_lx):
     # stringtie hisat2/SRR6767635.srt.bam -G ../ref/TAIR10_r47.gtf -e -B -o stringtie/hisat2/SRR6767635/assemble.gtf
     make_scratch_dirs(srr_lx, "stringtie/hisat2/")
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "stringtie_hisat2.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         STRINGTIE_COMMAND.format(
             SCRATCH_DIR + srr_name + "/hisat2/" + srr_name + ".srt",
             SCRATCH_DIR + srr_name + "/stringtie/hisat2/"
         ).split() for srr_name in srr_lx]
-    return run_subproc_commands(cmd_list)
+    return run_subproc_commands(cmd_list, log_fnames)
 
 def run_stringtie_star(srr_lx):
     # stringtie star/SRR6767637/Aligned.sortedByCoord.out.bam -G ../ref/TAIR10_r47.gtf -e -B -o stringtie/star/SRR6767637/assemble.gtf
     make_scratch_dirs(srr_lx, "stringtie/star/")
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "stringtie_star.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         STRINGTIE_COMMAND.format(
             SCRATCH_DIR + srr_name + "/star/Aligned.sortedByCoord.out",
             SCRATCH_DIR + srr_name + "/stringtie/star/"
         ).split() for srr_name in srr_lx]
-    return run_subproc_commands(cmd_list)
+    return run_subproc_commands(cmd_list, log_fnames)
 
 def run_salmon(srr_lx):
     # salmon quant -i ../ref/athal_index -l A -r SRR847501_1.fastq.gz --validateMappings -o salmon/SRR847501_quant -p 8
     make_scratch_dirs(srr_lx, "salmon/")
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "salmon_run.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         SALMON_COMMAND.format(
             SCRATCH_DIR + srr_name + "/" + srr_name,
             SCRATCH_DIR + srr_name + "/salmon/"
         ).split() for srr_name in srr_lx]
-    return run_subproc_commands(cmd_list)
+    return run_subproc_commands(cmd_list, log_fnames)
 
 def run_salmon_paired(srr_lx):
     # salmon quant -i ../ref/athal_index -l A 
     # -r SRR847501_1.fastq.gz --validateMappings 
     # -o salmon/SRR847501_quant -p 8
     make_scratch_dirs(srr_lx, "salmon/")
+    log_fnames = [SCRATCH_DIR + srr_name + "/log/" + "salmon_run.log"
+                  for srr_name in srr_lx]
     cmd_list = [
         SALMON_COMMAND_PAIRS.format(
             SCRATCH_DIR + srr_name + "/" + srr_name,
             SCRATCH_DIR + srr_name + "/" + srr_name,
             SCRATCH_DIR + srr_name + "/salmon/"
         ).split() for srr_name in srr_lx]
-    return run_subproc_commands(cmd_list)
+    return run_subproc_commands(cmd_list, log_fnames)
 
 def copy_results(srr_lx):
     make_dest_dirs(srr_lx)
@@ -347,7 +415,8 @@ def run(input_file, output_file, paired_flag, download_flag):
     
 
 def main():
-    parser = argparse.ArgumentParser(description="Run Expression Table")
+    DESC   = "Run RNA-seq gene expression workflow in paralle using MPI"
+    parser = argparse.ArgumentParser(description=DESC)
     parser.add_argument("input_file",
                         help="Input List of SRRs file")
     parser.add_argument("output_file", 
