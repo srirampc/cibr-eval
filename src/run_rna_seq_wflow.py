@@ -722,7 +722,7 @@ def run_gene_expr(srr_lx, paired_flag, trimg_flag,
                     None, srr_size))
                 for ix in range(srr_size)]
 
-def run_trimg_stats_only(input_file, output_file, paired_flag):
+def run_trimg_stats_only_mpi(input_file, output_file, paired_flag):
     comm = MPI.COMM_WORLD
     rank = comm.Get_rank()
     size = comm.Get_size()
@@ -791,6 +791,36 @@ def run_mpi(input_file, output_file, paired_flag, trimg_flag,
             ofx.write(head_str)
             ofx.write(out_str)
     
+
+def run_trimg_with_stats(input_file, output_file, paired_flag):
+    print("\n",
+          "Input File    : ", input_file, "\n",
+          "Output File   : ", output_file, "\n",
+          "Paired Flag   : ", paired_flag, "\n")
+    with open(input_file) as fx:
+        srr_list = [l.strip() for l in fx.readlines()]
+    grp_srr = [list(x) for x in grouper(srr_list, GROUP_SIZE)]
+    ret_codes = ""
+    header = ['TRIMG', 'STATS']
+    head_str = '\t'.join(header) + '\n'
+    ofx = open(output_file, 'w+', buffering=1) 
+    print(head_str)
+    ofx.write(head_str)
+    ofx.flush()
+    for srr_lx in grp_srr:
+        srr_lx = [x for x in srr_lx if x is not None]
+        if paired_flag:
+            r_code_tg = run_trimg_paired(srr_lx)
+            r_code_st = run_trimg_stats_paired(srr_lx)
+        else:
+            r_code_tg = run_trimg(srr_lx)
+            r_code_st = run_trimg_stats(srr_lx)
+        copy_dest_dir(srr_lx, "log/")
+        r_codes = [[x, y, z] for x, y, z in zip(srr_lx, r_code_tg, r_code_st)]
+        ret_codes = "".join(["\t".join(rx) + "\n" for rx in r_codes])
+        ofx.write(ret_codes)
+        ofx.flush()
+    ofx.close()
 
 def run(input_file, output_file, paired_flag, trimg_flag, 
         run_star_flag, download_flag, force_flag):
