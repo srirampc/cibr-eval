@@ -1,5 +1,4 @@
 import argparse
-from mpi4py import MPI
 import itertools
 import subprocess
 import os.path
@@ -329,7 +328,7 @@ def run_trimg_stats_paired(srr_lx):
              ).split() for srr_name in srr_lx]
     ret_codes = run_subproc_commands(cmd_list, log_fnames, log_fnames)
     return ret_codes
-            
+
 def run_trimg_paired(srr_lx):
     make_scratch_dirs(srr_lx, "trimg")
     log_fnames = [scratch_path(srr_name, "log", "trimg_run.log")
@@ -722,76 +721,6 @@ def run_gene_expr(srr_lx, paired_flag, trimg_flag,
                     None, srr_size))
                 for ix in range(srr_size)]
 
-def run_trimg_stats_only_mpi(input_file, output_file, paired_flag):
-    comm = MPI.COMM_WORLD
-    rank = comm.Get_rank()
-    size = comm.Get_size()
-    if rank == 0:
-        print(input_file, output_file, paired_flag)
-    with open(input_file) as fx:
-        srr_lines = [l.strip() for l in fx.readlines()]
-    srr_list = list(itertools.islice(srr_lines, rank, None, size))
-    grp_srr = [list(x) for x in grouper(srr_list, GROUP_SIZE)]
-    ret_codes = ""
-    for srr_lx in grp_srr:
-        srr_lx = [x for x in srr_lx if x is not None]
-        if paired_flag:
-            r_codes = run_trimg_stats_paired(srr_lx)
-        else:
-            r_codes = run_trimg_stats(srr_lx)
-        copy_dest_dir(srr_lx, "log/")
-        ret_codes += "".join(["\t".join(rx) + "\n" for rx in r_codes])
-    rx_all = comm.gather(ret_codes, root=0)
-    if rank == 0:
-        header = ['STATS']
-        head_str = '\t'.join(header) + '\n'
-        out_str = ''.join([''.join(x) for x in rx_all])
-        print(head_str)
-        print(out_str)
-        with open(output_file, 'w') as ofx:
-            ofx.write(head_str)
-            ofx.write(out_str)
-
-def run_mpi(input_file, output_file, paired_flag, trimg_flag, 
-            run_star_flag, download_flag, force_flag):
-    comm = MPI.COMM_WORLD
-    rank = comm.Get_rank()
-    size = comm.Get_size()
-    if rank == 0:
-        print("\n",
-              "Input File    : ", input_file, "\n",
-              "Output File   : ", output_file, "\n",
-              "Paired Flag   : ", paired_flag, "\n", 
-              "Trimg Flag    : ", trimg_flag, "\n",
-              "Run STAR      : ", run_star_flag, "\n",
-              "Download Flag : ", download_flag, "\n",
-              "Force Flag    : ", force_flag, "\n")
-    with open(input_file) as fx:
-        srr_lines = [l.strip() for l in fx.readlines()]
-    srr_list = list(itertools.islice(srr_lines, rank, None, size))
-    grp_srr = [list(x) for x in grouper(srr_list, GROUP_SIZE)]
-    ret_codes = ""
-    for srr_lx in grp_srr:
-        srr_lx = [x for x in srr_lx if x is not None]
-        r_codes = run_gene_expr(srr_lx, paired_flag, trimg_flag, 
-                                run_star_flag, download_flag, force_flag)
-        ret_codes += "".join(["\t".join(rx) + "\n" for rx in r_codes])
-    rx_all = comm.gather(ret_codes, root=0)
-    if rank == 0:
-        header = ['DOWN', 'SALMN', 'HISAT', 'CUFFH', 'CUFFS', 
-                  'STAR', 'STRGH', 'STRGS', 'SALMN', 
-                  'COPY', 'REMV'] if run_star_flag else [
-                           'DOWN', 'SALMN', 'HISAT', 'CUFFH', 'CUFFS', 
-                           'COPY', 'REMV']
-        head_str = '\t'.join(header) + '\n'
-        out_str = ''.join([''.join(x) for x in rx_all])
-        print(head_str)
-        print(out_str)
-        with open(output_file, 'w') as ofx:
-            ofx.write(head_str)
-            ofx.write(out_str)
-    
-
 def run_trimg_with_stats(input_file, output_file, paired_flag):
     print("\n",
           "Input File    : ", input_file, "\n",
@@ -801,7 +730,7 @@ def run_trimg_with_stats(input_file, output_file, paired_flag):
         srr_list = [l.strip() for l in fx.readlines()]
     grp_srr = [list(x) for x in grouper(srr_list, GROUP_SIZE)]
     ret_codes = ""
-    header = ['TRIMG', 'STATS']
+    header = ['SRR', 'TRIMG', 'STATS']
     head_str = '\t'.join(header) + '\n'
     ofx = open(output_file, 'w+', buffering=1) 
     print(head_str)
@@ -858,7 +787,7 @@ def run(input_file, output_file, paired_flag, trimg_flag,
 
 def main():
     global NUM_THREADS
-    DESC   = "Run RNA-seq gene expression workflow in paralle using MPI"
+    DESC   = "Run RNA-seq gene expression workflow in parallel"
     parser = argparse.ArgumentParser(description=DESC)
     parser.add_argument("input_file",
                         help="Input List of SRRs file")
@@ -869,23 +798,16 @@ def main():
     parser.add_argument('-f', '--force_download', action='store_true')
     parser.add_argument('-g', '--trimg', action='store_true')
     parser.add_argument('-s', '--skip_star', action='store_false')
-    parser.add_argument('-y', '--stats_only', action='store_true')
-    parser.add_argument('-m', '--no_mpi', action='store_false')
+    parser.add_argument('-y', '--trimg_only', action='store_true')
     parser.add_argument('-t', '--threads', default='1')
     args = parser.parse_args()
     NUM_THREADS = args.threads 
-    if args.no_mpi is True:
-            run(args.input_file, args.output_file, args.paired, args.trimg, 
-               args.skip_star, args.no_download is False, args.force_download)
+    if args.trimg_only is False:
+        run(args.input_file, args.output_file, args.paired, args.trimg, 
+            args.skip_star, args.no_download is False, args.force_download)
     else:
-        if args.stats_only is True:
-            run_trimg_stats_only(args.input_file, args.output_file,
-                                 args.paired)
-        else:
-            run_mpi(args.input_file, args.output_file, args.paired, args.trimg, 
-               args.skip_star, args.no_download is False, args.force_download)
+        run_trimg_with_stats(args.input_file, args.output_file,
+                             args.paired)
 
 if __name__ == '__main__':
     main()
-
-
