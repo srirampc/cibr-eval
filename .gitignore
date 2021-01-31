@@ -1,3 +1,5 @@
+log/arboreto/arboreto*
+log/mrnet/mrnet*
 log/tinge/tinge.o[0-9]*
 log/tinge/tinge_sim.o[0-9]*
 log/tinge/tinge_athaliana.o[0-9]*

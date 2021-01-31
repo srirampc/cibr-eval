@@ -5,17 +5,17 @@ import os.path
 import os
 import sys
 #from subprocess import Popen, PIPE
+HOME          = "/storage/home/hcoda1/0/schockalingam6/" 
+HISAT_INDEX   = HOME + "/data2/CIBR/data/ref/hisat2/TAIR10_r47"
+STAR_INDEX    = HOME + "/data2/CIBR/data/ref/star/TAIR10_r47/"
+SALMON_INDEX  = HOME + "/data2/CIBR/data/ref/athal_index"
+GTF_FILE      = HOME + "/data2/CIBR/data/ref/TAIR10_r47.gtf"
+VDB_SRA_DIR   = HOME + "/ncbi/sra/"
+SCRATCH_DIR   = HOME + "/scratch/cibr/"
+DEST_DIR      = HOME + "/data2/cibr/"
 
-HISAT_INDEX   = "/nv/hswarm1/schockalingam6/data2/CIBR/data/ref/hisat2/TAIR10_r47"
-STAR_INDEX    = "/nv/hswarm1/schockalingam6/data2/CIBR/data/ref/star/TAIR10_r47/"
-SALMON_INDEX  = "/nv/hswarm1/schockalingam6/data2/CIBR/data/ref/athal_index"
-GTF_FILE      = "/nv/hswarm1/schockalingam6/data2/CIBR/data/ref/TAIR10_r47.gtf"
-VDB_SRA_DIR   = "/nv/hswarm1/schockalingam6/ncbi/sra/"
-SCRATCH_DIR   = "/nv/hswarm1/schockalingam6/scratch/cibr/"
-DEST_DIR      = "/nv/hswarm1/schockalingam6/data2/cibr/"
-
-CUTADAPT_PATH = "/nv/hswarm1/schockalingam6/.local/bin/cutadapt" 
-TRIMG_STATS_SCRIPT   = "/nv/hswarm1/schockalingam6/data2/CIBR/src/trim_stats.R"
+CUTADAPT_PATH = HOME + "/.local/bin/cutadapt" 
+TRIMG_STATS_SCRIPT   = HOME + "/data2/CIBR/src/trim_stats.R"
 
 MAX_ROUNDS    = 1
 GROUP_SIZE    = 1
@@ -25,20 +25,20 @@ TIME_IT_FLAG  = True
 
 FASTQ_DUMP_COMMAND_GZ  = "fastq-dump --gzip --split-files -I -O {} {}"
 FASTQ_DUMP_COMMAND  = "fastq-dump --split-files -I -O {} {}"
-TRIMG_COMMAND_GZ = "trim_galore -q 20 --fastqc --illumina \
-        --gzip --length 30 \
-	--path_to_cutadapt " + CUTADAPT_PATH + " \
+
+# --path_to_cutadapt " + CUTADAPT_PATH + " 
+TRIMG_COMMAND_GZ = "trim_galore -q 20 --fastqc --illumina --gzip --length 30 \
 	--trim-n -o {}  {}_1.fastq.gz  "
+
+	# --path_to_cutadapt " + CUTADAPT_PATH + " 
 TRIMG_COMMAND = "trim_galore -q 20 --fastqc --illumina --length 30 \
-	--path_to_cutadapt " + CUTADAPT_PATH + " \
 	--trim-n -o {}  {}_1.fastq  "
+	# --path_to_cutadapt " + CUTADAPT_PATH + " 
 TRIMG_COMMAND_PAIRS_GZ = "trim_galore -q 20 --fastqc --illumina \
-        --gzip --length 30 \
-	--path_to_cutadapt " + CUTADAPT_PATH + " \
-	--trim-n -o {} --paired \
+        --gzip --length 30 --trim-n -o {} --paired \
 	{}_1.fastq.gz {}_2.fastq.gz "
+	# --path_to_cutadapt " + CUTADAPT_PATH + " 
 TRIMG_COMMAND_PAIRS = "trim_galore -q 20 --fastqc --illumina --length 30 \
-	--path_to_cutadapt " + CUTADAPT_PATH + " \
 	--trim-n -o {} --paired  {}_1.fastq {}_2.fastq "
 TRIMG_STATS_COMMAND_GZ = "Rscript " + TRIMG_STATS_SCRIPT + " \
         {} {}_1.fastq.gz {}_1.fastq.gz"
@@ -714,7 +714,7 @@ def run_gene_expr(srr_lx, paired_flag, trimg_flag,
         rx = run_trimg_workflow(srr_lx, paired_flag, star_flag, rx) 
     else:
         rx = run_workflow(srr_lx, paired_flag, star_flag, rx) 
-    rx += delete_scratch(srr_lx, star_flag, trimg_flag)
+    # rx += delete_scratch(srr_lx, star_flag, trimg_flag)
     srr_size = len(srr_lx)
     return [[srr_lx[ix]] + 
             list(itertools.islice(rx, ix, 
