@@ -1,0 +1,48 @@
+#!/bin/bash
+#PBS -N inferelator_yeast_local_phnx
+#PBS -l nodes=1:ppn=24
+#PBS -l walltime=72:00:00
+#PBS -q inferno 
+#PBS -j oe
+#PBS -A GT-saluru8-CODA20
+
+date
+pwd
+module load anaconda3
+#conda deactivate 
+#conda activate arboreto-env
+source activate inferlator-env
+
+base_dir=$HOME/data2/CIBR
+datadir=$base_dir/datasets/yeast/
+bindir=$base_dir/scripts
+outputroot=$base_dir/output/inferelator
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+nexpts=2577
+ngenes=5716
+outdir=${outputroot}/${ngenes}.${nexpts}-${currenttime} 
+mkdir -p $outdir
+infile=${outdir}/yeast_input.json
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+echo "Input File      : $infile"
+echo "Output Dir      : $outdir"
+
+
+echo "{" > $infile
+echo "\"DATA_DIR\"   :  \"${datadir}\"," >> $infile
+echo "\"OUTPUT_DIR\" : \"${outdir}\"," >> $infile
+echo '"EXPRESSION_FILE_NAME" : "yeast_data.tsv",
+"_META_DATA_FILE_NAME" : "None",
+"PRIORS_FILE_NAME" : "yeast-tf-prior.tsv",
+"_TF_LIST_FILE_NAME" : "tf_names_restrict.tsv",
+"TF_LIST_FILE_NAME" : "yeast_tf_names.tsv",
+"RUN_METHOD" : ["FINAL"],
+"EMPTY_LINE" : "XXX"
+}' >> $infile
+
+python $base_dir/scripts/inferelator_local.py $infile 24
+
+echo
+date
+

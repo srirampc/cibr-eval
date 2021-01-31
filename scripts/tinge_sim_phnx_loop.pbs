@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -N tinge_sim
+#PBS -l walltime=08:00:00
+#PBS -q inferno 
+#PBS -j oe
+#PBS -A GT-saluru8-CODA20
+
+# -l nodes=1:ppn=4,pmem=6gb,walltime=24:00:00 -N IX0 -A GT-saluru8-CODA20
+date
+pwd
+
+datafile=/storage/home/hcoda1/0/schockalingam6/data2/CIBR/datasets/simulated/gnw2K.exp
+
+ngenes=$(tail -n +2 $datafile | wc -l)
+nexpts=$(head -n 1 $datafile | wc -w)
+((nexpts--))
+((nexpts--))
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+
+bindir=/storage/home/hcoda1/0/schockalingam6/data2/CIBR/builds/tinge
+outputdir=/storage/home/hcoda1/0/schockalingam6/data2/CIBR/output/tinge/phnx
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+
+mkdir -p $outputdir
+
+for thx in 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09  0.001 0.002 0.003 0.004 0.005 0.006 0.007 0.008 0.009  ;  do 
+for evx in 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09  0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9  ;  do 
+#mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core \ \
+mpiexec -np 4 -map-by=core -bind-to=core \
+	-prepend-rank ${bindir}/tinge-mi \
+	-i $datafile \
+	-o ${outputdir}/phnx-${ngenes}.${nexpts}-${currenttime}-${thx}-${evx}.adj  \
+	-e ${evx} -t ${thx}
+#     -p 0.001 -e 0.1
+done
+done
+echo
+date
+

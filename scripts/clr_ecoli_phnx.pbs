@@ -1,0 +1,36 @@
+#!/bin/bash
+#PBS -N clr_ecoli
+#PBS -q inferno
+#PBS -l nodes=1:ppn=24
+#PBS -l walltime=24:00:00
+#PBS -A GT-saluru8-CODA20
+#PBS -j oe
+
+date
+pwd
+
+module load r
+
+base_dir=$HOME/data2/CIBR
+datafile=$base_dir/datasets/ecoli/ecoli_data.exp
+bindir=$base_dir/scripts/
+
+outbasedir=$base_dir/output/clr
+ngenes=$(tail -n +2 $datafile | wc -l)
+nexpts=$(head -n 1 $datafile | wc -w)
+((nexpts--))
+((nexpts--))
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+outputdir=$outbasedir/${ngenes}.${nexpts}-${currenttime}
+mkdir -p $outputdir
+
+${bindir}/clr_exp.sh  $datafile ${outputdir}/output.tsv
+
+echo
+date
+
+
+

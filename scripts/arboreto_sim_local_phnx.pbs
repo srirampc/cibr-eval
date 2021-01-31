@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -l nodes=1:ppn=24
+#PBS -l walltime=08:00:00
+#PBS -q inferno 
+#PBS -j oe
+#PBS -A GT-saluru8-CODA20
+#
+#module load anaconda3
+if [ -z "$fbase" ]; then
+    echo "Variable fbase not set. Exiting..."
+    exit 0
+fi
+echo  "Fbase    : $fbase"
+source activate arboreto-env
+
+base_dir=$HOME/data2/CIBR/
+#fbase=gnw2000_l1.0_g0.0_x9
+datafile=$base_dir/datasets/gnw/$fbase.h5
+tffile=$base_dir/datasets/simulated/gnwtfs.txt
+if [[ $fbase == gnw156* ]] ; then 
+tffile=$base_dir/datasets/gnw/ecoli_genes.txt
+fi
+bindir=$base_dir/scripts/
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+outputdir=$base_dir/output/arboreto/gnw/${fbase}
+mkdir -p $outputdir
+outfile=${outputdir}/network.tsv
+echo "Data file       : $datafile"
+echo "Output dir      : $outputdir"
+echo "Output file     : $outfile"
+echo "TF file         : $tffile"
+echo "start time      : $currenttime"
+
+echo python $bindir/arboreto_local.py $datafile $tffile $outfile 16
+python $bindir/arboreto_local.py $datafile $tffile $outfile 16
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+echo "finished time      : $currenttime"
+

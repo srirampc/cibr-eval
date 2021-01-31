@@ -9,9 +9,9 @@ from inferelator import workflow
 utils.Debug.set_verbose_level(1)
 
 # Set the location of the input data and the desired location of the output files
-
-DATA_DIR = '/nv/hswarm1/schockalingam6/data2/CIBR/datasets/simulated/'
-OUTPUT_DIR = '/nv/hswarm1/schockalingam6/data2/CIBR/output/inferelator/simulated/'
+BASE_DIR = os.getenv('HOME') + '/data2/CIBR'
+DATA_DIR = BASE_DIR + '/datasets/simulated/'
+OUTPUT_DIR = BASE_DIR + '/output/inferelator/simulated/'
 
 EXPRESSION_FILE_NAME = 'gnw2K.tsv' # 'yeast_microarray_expression.tsv.gz'
 META_DATA_FILE_NAME = None #'yeast_microarray_meta_data.tsv'

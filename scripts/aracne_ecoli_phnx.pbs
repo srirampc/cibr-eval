@@ -1,0 +1,105 @@
+#!/bin/bash
+#PBS -N aracne_ecoli
+#PBS -q inferno
+#PBS -A GT-saluru8-CODA20
+#PBS -l nodes=1:ppn=24
+#PBS -l walltime=24:00:00
+#PBS -j oe
+
+module load jdk
+
+date
+pwd
+
+JAVA=$JAVA_HOME/bin/java
+
+base_dir=/storage/home/hcoda1/0/schockalingam6/data2/CIBR/
+datafile=$base_dir/datasets/ecoli/ecoli_data.tsv
+tffile=$base_dir/datasets/ecoli/ecoli_tfs.txt
+bindir=$base_dir/src/ARACNe-AP
+
+ngenes=$(tail -n +2 $datafile | wc -l)
+nexpts=$(head -n 1 $datafile | wc -w)
+((nexpts--))
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+echo "Running aracne on #cores : $PBS_NP"
+
+
+outputdir=$base_dir/output/aracne/phnx-${ngenes}.${nexpts}-$(date "+%Y.%m.%d-%H.%M.%S")
+mkdir -p $outputdir
+
+rseed=`date '+%s'`
+echo /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile \
+	--pvalue 1.0 --calculateThreshold --seed $rseed
+
+/usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile \
+	--pvalue 1.0 --calculateThreshold --seed $rseed
+
+
+echo '0.0000' > `ls $outputdir/miThreshold*.txt`
+
+
+echo /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile \
+	--pvalue 1.0 --seed $rseed --nobootstrap --nodpi
+
+/usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile \
+	--pvalue 1.0 --seed $rseed --nobootstrap --nodpi
+exit
+
+#
+#echo /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+#	-e $datafile -o $outputdir \
+#	--tfs $tffile \
+#	--pvalue 1.0 --calculateThreshold --seed $rseed
+#
+#/usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+#	-e $datafile -o $outputdir \
+#	--tfs $tffile \
+#	--pvalue 1.0 --calculateThreshold --seed $rseed
+#
+#
+exit
+echo /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile \
+	--pvalue 5E-9 --calculateThreshold --seed $rseed
+
+/usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile \
+	--pvalue 5E-9 --calculateThreshold --seed $rseed
+
+for i in {1..5}
+do
+rseed=`date '+%s'`
+echo /usr/bin/time -v $JAVA -Xmx500G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile  \
+	--pvalue 5E-9 --seed $rseed --threads $PBS_NP
+
+/usr/bin/time -v $JAVA -Xmx500G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile  \
+	--pvalue 5E-9 --seed $rseed --threads $PBS_NP
+
+done
+
+echo /usr/bin/time -v time $JAVA -Xmx16G -jar $bindir/dist/aracne.jar \
+	-o $outputdir --consolidate 
+
+/usr/bin/time -v time $JAVA -Xmx16G -jar $bindir/dist/aracne.jar \
+	-o $outputdir --consolidate 
+
+
+echo
+date
+

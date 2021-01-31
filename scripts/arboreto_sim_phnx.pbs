@@ -1,0 +1,42 @@
+#!/bin/bash
+#PBS -N arboreto_sim
+#PBS -l walltime=04:00:00
+#PBS -q inferno 
+#PBS -j oe
+#PBS -A GT-saluru8-CODA20
+
+#
+date
+pwd
+#module load anaconda3
+#source activate arboreto-env
+
+base_dir=$HOME/data2/CIBR/
+datafile=$base_dir/datasets/simulated/gnw2K-gene-cols.tsv
+tffile=$base_dir/datasets/simulated/gnwtfs.txt
+bindir=$base_dir/scripts/
+
+ngenes=$(tail -n +2 $datafile | wc -l)
+nexpts=$(head -n 1 $datafile | wc -w)
+((nexpts--))
+((nexpts--))
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+outputdir=$base_dir/output/arboreto/${ngenes}.${nexpts}-${currenttime} 
+mkdir -p $outputdir
+outfile=${outputdir}/${ngenes}.${nexpts}-${currenttime}/network.tsv
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+echo "Data file       : $datafile"
+echo "Output dir      : $outputdir"
+echo "Output file     : $outfile"
+echo "TF file         : $tffile"
+
+#echo mpiexec --hostfile $PBS_NODEFILE -np $PBS_NP --map-by core --bind-to core --tag-output /usr/bin/time -v python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
+#mpiexec --hostfile $PBS_NODEFILE -np $PBS_NP --map-by core --bind-to core --tag-output /usr/bin/time -v python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
+echo mpiexec -np 16 python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
+mpiexec -np 16 python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
+ 
+
+echo
+date
+

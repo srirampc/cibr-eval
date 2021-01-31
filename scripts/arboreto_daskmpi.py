@@ -46,8 +46,9 @@ if __name__ == "__main__":
         tf_names = load_tf_names(tf_file)
         print("CX   : Running GRN Boost")
         # compute the GRN
-        network = grnboost2(expression_data=ex_matrix,
+        network = grnboost2(expression_data=ex_matrix.to_numpy(),
                             tf_names=tf_names,
+                            gene_names=ex_matrix.columns,
                             client_or_address=cx)
             
         # write the GRN to file
