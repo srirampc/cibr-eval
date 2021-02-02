@@ -1,0 +1,596 @@
+{
+  "DATA_DIR": "../output/",
+  "TRUE_NET": "../datasets/gnw/gnw1565.net",
+  "AUPR_OUT_FILE":"pr.full.2k.csv",
+  "AUROC_OUT_FILE":"roc.full.2k.csv",
+  "ROCPR_OUTPUT_FILE": "Simulations-ROC-PR-2Kx2K",
+  "PR_OUTPUT_FILE": "Simulations-PR-2Kx2K",
+  "ROC_OUTPUT_FILE": "Simulations-ROC-2Kx2K",
+  "FIG_SIZE": "(8, 6)",
+  "SUB_FIG_SIZE":  "(15, 6)",
+  "CN_COLORS": ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"],
+  "TAB_COLORS": [
+    "tab:blue", "tab:orange", "tab:green", "tab:red", "tab:purple",
+    "tab:brown", "tab:pink", "tab:gray", "tab:olive", "tab:cyan"
+    ],
+  "PLOT_COLOR_NAMES":[
+    "Maroon",
+    "Brown",
+    "Orange",
+    "Green",
+    "Purple",
+    "Navy",
+    "Olive",
+    "Blue",
+    "Red",
+    "Yellow",
+    "Grey"
+    ],
+  "PLOT_COLORS" : [
+    "#800000", 
+    "#9A6324",
+    "#f58231",
+    "#3cb44b",
+    "#911eb4",
+    "#000075",
+    "#808000",
+    "#4363d8",
+    "#e6194B",
+    "#ffe119",
+    "#a9a9a9"
+   ],
+  "REVNET_FILES_1": [
+    {
+      "file" : "arboreto/gnw/gnw1565/network.tsv",
+      "label" : "GRNBoost-1",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.0_g0.0_x1/network.tsv",
+      "label" : "GRNBoost-2",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.0_g0.0_x2/network.tsv",
+      "label" : "GRNBoost-3",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.0_g0.0_x3/network.tsv",
+      "label" : "GRNBoost-4",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.0_g0.0_x4/network.tsv",
+      "label" : "GRNBoost-5",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.0_g0.0_x5/network.tsv",
+      "label" : "GRNBoost-6",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.0_g0.0_x6/network.tsv",
+      "label" : "GRNBoost-7",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.0_g0.0_x7/network.tsv",
+      "label" : "GRNBoost-8",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.0_g0.0_x8/network.tsv",
+      "label" : "GRNBoost-9",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.0_g0.0_x9/network.tsv",
+      "label" : "GRNBoost-10",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.25_g0.0_x1/network.tsv",
+      "label" : "GRNBoost-11",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.25_g0.0_x2/network.tsv",
+      "label" : "GRNBoost-12",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.25_g0.0_x3/network.tsv",
+      "label" : "GRNBoost-13",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.25_g0.0_x4/network.tsv",
+      "label" : "GRNBoost-14",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.25_g0.0_x5/network.tsv",
+      "label" : "GRNBoost-15",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.25_g0.0_x6/network.tsv",
+      "label" : "GRNBoost-16",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.25_g0.0_x7/network.tsv",
+      "label" : "GRNBoost-17",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.25_g0.0_x8/network.tsv",
+      "label" : "GRNBoost-18",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.25_g0.0_x9/network.tsv",
+      "label" : "GRNBoost-19",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.2_g0.1_x1/network.tsv",
+      "label" : "GRNBoost-20",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.2_g0.1_x2/network.tsv",
+      "label" : "GRNBoost-21",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.2_g0.1_x3/network.tsv",
+      "label" : "GRNBoost-22",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.2_g0.1_x4/network.tsv",
+      "label" : "GRNBoost-23",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.2_g0.1_x5/network.tsv",
+      "label" : "GRNBoost-24",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.2_g0.1_x6/network.tsv",
+      "label" : "GRNBoost-25",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.2_g0.1_x7/network.tsv",
+      "label" : "GRNBoost-26",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.2_g0.1_x8/network.tsv",
+      "label" : "GRNBoost-27",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.2_g0.1_x9/network.tsv",
+      "label" : "GRNBoost-28",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.5_g0.0_x1/network.tsv",
+      "label" : "GRNBoost-29",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.5_g0.0_x2/network.tsv",
+      "label" : "GRNBoost-30",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.5_g0.0_x3/network.tsv",
+      "label" : "GRNBoost-31",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.5_g0.0_x4/network.tsv",
+      "label" : "GRNBoost-32",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.5_g0.0_x5/network.tsv",
+      "label" : "GRNBoost-33",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.5_g0.0_x6/network.tsv",
+      "label" : "GRNBoost-34",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.5_g0.0_x7/network.tsv",
+      "label" : "GRNBoost-35",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.5_g0.0_x8/network.tsv",
+      "label" : "GRNBoost-36",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.5_g0.0_x9/network.tsv",
+      "label" : "GRNBoost-37",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.75_g0.0_x1/network.tsv",
+      "label" : "GRNBoost-38",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.75_g0.0_x2/network.tsv",
+      "label" : "GRNBoost-39",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.75_g0.0_x3/network.tsv",
+      "label" : "GRNBoost-40",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.75_g0.0_x4/network.tsv",
+      "label" : "GRNBoost-41",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.75_g0.0_x5/network.tsv",
+      "label" : "GRNBoost-42",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.75_g0.0_x6/network.tsv",
+      "label" : "GRNBoost-43",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.75_g0.0_x7/network.tsv",
+      "label" : "GRNBoost-44",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.75_g0.0_x8/network.tsv",
+      "label" : "GRNBoost-45",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l0.75_g0.0_x9/network.tsv",
+      "label" : "GRNBoost-46",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l1.0_g0.0_x1/network.tsv",
+      "label" : "GRNBoost-47",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l1.0_g0.0_x2/network.tsv",
+      "label" : "GRNBoost-48",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l1.0_g0.0_x3/network.tsv",
+      "label" : "GRNBoost-49",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l1.0_g0.0_x4/network.tsv",
+      "label" : "GRNBoost-50",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l1.0_g0.0_x5/network.tsv",
+      "label" : "GRNBoost-51",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l1.0_g0.0_x6/network.tsv",
+      "label" : "GRNBoost-52",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l1.0_g0.0_x7/network.tsv",
+      "label" : "GRNBoost-53",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l1.0_g0.0_x8/network.tsv",
+      "label" : "GRNBoost-54",
+      "method" : "grnboost"
+    },
+    {
+      "file" : "arboreto/gnw/gnw1565_l1.0_g0.0_x9/network.tsv",
+      "label" : "GRNBoost-55",
+      "method" : "grnboost"
+    }
+  ],
+  "REVNET_FILES": [
+    {
+      "file" : "mrnet/gnw/gnw1565/network.mat",
+      "label" : "MRNET-1",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.0_g0.0_x1/network.mat",
+      "label" : "MRNET-2",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.0_g0.0_x2/network.mat",
+      "label" : "MRNET-3",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.0_g0.0_x3/network.mat",
+      "label" : "MRNET-4",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.0_g0.0_x4/network.mat",
+      "label" : "MRNET-5",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.0_g0.0_x5/network.mat",
+      "label" : "MRNET-6",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.0_g0.0_x6/network.mat",
+      "label" : "MRNET-7",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.0_g0.0_x7/network.mat",
+      "label" : "MRNET-8",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.0_g0.0_x8/network.mat",
+      "label" : "MRNET-9",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.0_g0.0_x9/network.mat",
+      "label" : "MRNET-10",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.25_g0.0_x1/network.mat",
+      "label" : "MRNET-11",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.25_g0.0_x2/network.mat",
+      "label" : "MRNET-12",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.25_g0.0_x3/network.mat",
+      "label" : "MRNET-13",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.25_g0.0_x4/network.mat",
+      "label" : "MRNET-14",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.25_g0.0_x5/network.mat",
+      "label" : "MRNET-15",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.25_g0.0_x6/network.mat",
+      "label" : "MRNET-16",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.25_g0.0_x7/network.mat",
+      "label" : "MRNET-17",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.25_g0.0_x8/network.mat",
+      "label" : "MRNET-18",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.25_g0.0_x9/network.mat",
+      "label" : "MRNET-19",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.2_g0.1_x1/network.mat",
+      "label" : "MRNET-20",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.2_g0.1_x2/network.mat",
+      "label" : "MRNET-21",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.2_g0.1_x3/network.mat",
+      "label" : "MRNET-22",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.2_g0.1_x4/network.mat",
+      "label" : "MRNET-23",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.2_g0.1_x5/network.mat",
+      "label" : "MRNET-24",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.2_g0.1_x6/network.mat",
+      "label" : "MRNET-25",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.2_g0.1_x7/network.mat",
+      "label" : "MRNET-26",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.2_g0.1_x8/network.mat",
+      "label" : "MRNET-27",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.2_g0.1_x9/network.mat",
+      "label" : "MRNET-28",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.5_g0.0_x1/network.mat",
+      "label" : "MRNET-29",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.5_g0.0_x2/network.mat",
+      "label" : "MRNET-30",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.5_g0.0_x3/network.mat",
+      "label" : "MRNET-31",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.5_g0.0_x4/network.mat",
+      "label" : "MRNET-32",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.5_g0.0_x5/network.mat",
+      "label" : "MRNET-33",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.5_g0.0_x6/network.mat",
+      "label" : "MRNET-34",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.5_g0.0_x7/network.mat",
+      "label" : "MRNET-35",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.5_g0.0_x8/network.mat",
+      "label" : "MRNET-36",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.5_g0.0_x9/network.mat",
+      "label" : "MRNET-37",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.75_g0.0_x1/network.mat",
+      "label" : "MRNET-38",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.75_g0.0_x2/network.mat",
+      "label" : "MRNET-39",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.75_g0.0_x3/network.mat",
+      "label" : "MRNET-40",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.75_g0.0_x4/network.mat",
+      "label" : "MRNET-41",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.75_g0.0_x5/network.mat",
+      "label" : "MRNET-42",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.75_g0.0_x6/network.mat",
+      "label" : "MRNET-43",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.75_g0.0_x7/network.mat",
+      "label" : "MRNET-44",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.75_g0.0_x8/network.mat",
+      "label" : "MRNET-45",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l0.75_g0.0_x9/network.mat",
+      "label" : "MRNET-46",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l1.0_g0.0_x1/network.mat",
+      "label" : "MRNET-47",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l1.0_g0.0_x2/network.mat",
+      "label" : "MRNET-48",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l1.0_g0.0_x3/network.mat",
+      "label" : "MRNET-49",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l1.0_g0.0_x4/network.mat",
+      "label" : "MRNET-50",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l1.0_g0.0_x5/network.mat",
+      "label" : "MRNET-51",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l1.0_g0.0_x6/network.mat",
+      "label" : "MRNET-52",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l1.0_g0.0_x7/network.mat",
+      "label" : "MRNET-53",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l1.0_g0.0_x8/network.mat",
+      "label" : "MRNET-54",
+      "method" : "mrnet"
+    },
+    {
+      "file" : "mrnet/gnw/gnw1565_l1.0_g0.0_x9/network.mat",
+      "label" : "MRNET-55",
+      "method" : "mrnet"
+    }
+  ]
+}
