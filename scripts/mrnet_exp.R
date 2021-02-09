@@ -1,10 +1,12 @@
 library(minet)
 
 run.minet <- function(exp.fname, out.fname) {
-   exp_tab <- read.table(exp.fname , skip = 3, as.is = T)
+   exp_tab <- read.table(exp.fname , skip = 1, as.is = T)
    rownames(exp_tab) <- exp_tab[,1]
    dt <- dim(exp_tab)
+   print(dim(exp_tab))
    exp_tab <- exp_tab[,3:dt[2]]
+   print(dim(exp_tab))
    exp_tab <- t(exp_tab)
    mim = minet::build.mim(exp_tab,estimator="spearman")
    net = minet::mrnet(mim)

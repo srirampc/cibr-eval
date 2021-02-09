@@ -26,7 +26,8 @@ echo "Number of expts : $nexpts"
 echo "Running aracne on #cores : $PBS_NP"
 
 
-outputdir=$base_dir/output/aracne/phnx-${ngenes}.${nexpts}-$(date "+%Y.%m.%d-%H.%M.%S")
+#outputdir=$base_dir/output/aracne/phnx-${ngenes}.${nexpts}-$(date "+%Y.%m.%d-%H.%M.%S")
+outputdir=$base_dir/output/aracne/ecoli_eval/
 mkdir -p $outputdir
 
 rseed=`date '+%s'`

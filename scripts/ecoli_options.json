@@ -1,0 +1,36 @@
+{
+  "DATA_DIR": "..",
+  "TRUE_NET": "datasets/ecoli/regulon_gs_list_filtered.tsv",
+  "REVNET_FILES": [
+      {
+        "file"   : "output/aracne/ecoli_eval/nobootstrap_network.txt",
+        "label"  : "ARACNE-AP",
+        "method" : "aracne"
+      },
+      { 
+        "file"     : "output/clr/ecoli_eval/output.tsv",
+        "label"    : "CLR",
+        "method"   : "clr"
+      },
+      {
+          "file"   : "output/arboreto/ecoli_eval/network.tsv",
+          "label"  : "Arborerto",
+          "method" : "arboreto"
+      },
+      {
+          "file"   : "output/tinge/ecoli_eval/network.tsv",
+          "label"  : "TINGE",
+          "method" : "tinge"
+      },
+      {
+          "file"   : "output/inferelator/ecoli_eval/network.tsv",
+          "label"  : "Inferelator",
+          "method" : "inferelator"
+      },
+      {
+          "file"   : "output/mrnet/ecoli_eval/network.mat",
+          "label"  : "MRNET",
+          "method" : "mrnet"
+      }
+  ]
+}
