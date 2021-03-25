@@ -37,6 +37,7 @@ echo '"EXPRESSION_FILE_NAME" : "yeast_data.tsv",
 "PRIORS_FILE_NAME" : "yeast-tf-prior.tsv",
 "_TF_LIST_FILE_NAME" : "tf_names_restrict.tsv",
 "TF_LIST_FILE_NAME" : "yeast_tf_names.tsv",
+"NUM_BOOTSTRAPS" : "500",
 "RUN_METHOD" : ["FINAL"],
 "EMPTY_LINE" : "XXX"
 }' >> $infile

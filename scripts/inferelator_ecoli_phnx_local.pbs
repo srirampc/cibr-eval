@@ -1,6 +1,6 @@
 #!/bin/bash
 #PBS -N inferelator_ecoli_local
-#PBS -l walltime=24:00:00
+#PBS -l walltime=72:00:00
 #PBS -l nodes=1:ppn=24
 #PBS -q inferno 
 #PBS -j oe
@@ -36,6 +36,7 @@ echo '"EXPRESSION_FILE_NAME" : "ecoli_data.tsv",
 "_META_DATA_FILE_NAME" : "None",
 "PRIORS_FILE_NAME" : "ecoli-tf-prior.tsv",
 "TF_LIST_FILE_NAME" : "ecoli_tfs_names.tsv",
+"NUM_BOOTSTRAPS" : "500",
 "RUN_METHOD" : ["FINAL"],
 "EMPTY_LINE" : "XXX"
 }' >> $infile
