@@ -2,7 +2,7 @@
 #PBS -N clr_yeast
 #PBS -q inferno
 #PBS -l nodes=1:ppn=24
-#PBS -l walltime=24:00:00
+#PBS -l walltime=48:00:00
 #PBS -A GT-saluru8-CODA20
 #PBS -j oe
 
@@ -27,6 +27,8 @@ currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
 outputdir=$outbasedir/${ngenes}.${nexpts}-${currenttime}
 mkdir -p $outputdir
 
+${bindir}/clr_exp.sh  $datafile ${outputdir}/output.tsv
+${bindir}/clr_exp.sh  $datafile ${outputdir}/output.tsv
 ${bindir}/clr_exp.sh  $datafile ${outputdir}/output.tsv
 
 echo

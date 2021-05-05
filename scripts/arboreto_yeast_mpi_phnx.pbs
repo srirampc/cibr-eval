@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N arboreto_yeast
+#PBS -A GT-saluru8-CODA20
+#PBS -l walltime=12:00:00
+#PBS -q inferno
+#PBS -l nodes=1:ppn=24
+#PBS -j oe
+
+#
+date
+pwd
+module load anaconda3
+source activate arboreto-env
+
+base_dir=$HOME/data2/CIBR/
+datafile=$base_dir/datasets/yeast/yeast_data-gene-cols.tsv
+tffile=$base_dir/datasets/yeast/yeast_tfs.txt
+bindir=$base_dir/scripts/
+
+ngenes=$(tail -n +2 $datafile | wc -l)
+nexpts=$(head -n 1 $datafile | wc -w)
+((nexpts--))
+((nexpts--))
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+outputdir=$base_dir/output/arboreto/${ngenes}.${nexpts}-${currenttime} 
+mkdir -p $outputdir
+outfile=${outputdir}/network.tsv
+echo "Number of genes : $ngenes"
+echo "Number of expts : $nexpts"
+echo "Data file       : $datafile"
+echo "Output dir      : $outputdir"
+echo "Output file     : $outfile"
+echo "TF file         : $tffile"
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+echo "start time : $currenttime"
+echo mpiexec -np $PBS_NP python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
+mpiexec $PBS_NODEFILE -np $PBS_NP python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
+#echo mpiexec -np 16 python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
+#mpiexec -np 16 python $bindir/arboreto_daskmpi.py $datafile $tffile $outfile
+
+#echo /usr/bin/time -v python $bindir/arboreto_local.py $datafile $tffile $outfile 24
+#/usr/bin/time -v python $bindir/arboreto_local.py $datafile $tffile $outfile 24
+ 
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+echo "end time : $currenttime"
+echo
+date
+

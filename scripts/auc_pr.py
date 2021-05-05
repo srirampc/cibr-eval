@@ -19,7 +19,7 @@ def as_float(value):
         return 0.0
 
 
-def compute_aupr_df(gs_df, predict_df, plot=False, percentile=100):
+def compute_aupr_df1(gs_df, predict_df, plot=False, percentile=100):
     #print(gs_df.columns, gs_df.shape, predict_df.columns, predict_df.shape)
     ispercentile = (percentile is not None) and (percentile < 100) and (percentile > 0)
     if ispercentile:
@@ -29,13 +29,13 @@ def compute_aupr_df(gs_df, predict_df, plot=False, percentile=100):
     if ispercentile:
         combo_df = combo_df[abs(combo_df.pwt) > thresh]
     roc_pr_stats = {
-        'GS_SHAPE': gs_df.shape[0], 
-        'PREDICT_SHAPE' :  predict_df[abs(predict_df.pwt) > thresh].shape[0] if (max(combo_df.pwt) != min(combo_df.pwt) and ispercentile) else predict_df.shape[0],
-        'COMBO_SHAPE' : combo_df.shape[0],
+        'GS_SHAPE1': gs_df.shape[0], 
+        'PREDICT_SHAPE1' :  predict_df[abs(predict_df.pwt) > thresh].shape[0] if (max(combo_df.pwt) != min(combo_df.pwt) and ispercentile) else predict_df.shape[0],
+        'COMBO_SHAPE1' : combo_df.shape[0],
         #skm.roc_auc_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
         #skm.average_precision_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
-        'AUROC': skm.roc_auc_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy())),
-        'AUPR' : skm.average_precision_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
+        'AUROC1': skm.roc_auc_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy())),
+        'AUPR1' : skm.average_precision_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
        } 
     
     gs_df = gs_df.loc[gs_df.TF != gs_df.TARGET]
@@ -45,13 +45,13 @@ def compute_aupr_df(gs_df, predict_df, plot=False, percentile=100):
     if ispercentile:
         combo_df = combo_df[abs(combo_df.pwt) > thresh]
     roc_pr_stats.update({
-       'GS_UNIQ_SHAPE' : gs_df.shape[0], 
-       'PREDICT_UNIQ_SHAPE' :  predict_df[abs(predict_df.pwt) > thresh].shape[0] if (max(combo_df.pwt) != min(combo_df.pwt) and ispercentile) else predict_df.shape[0],
-       'COMBO_UNIQ_SHAPE' : combo_df.shape[0],
+       'GS_UNIQ_SHAPE1' : gs_df.shape[0], 
+       'PREDICT_UNIQ_SHAPE1' :  predict_df[abs(predict_df.pwt) > thresh].shape[0] if (max(combo_df.pwt) != min(combo_df.pwt) and ispercentile) else predict_df.shape[0],
+       'COMBO_UNIQ_SHAPE1' : combo_df.shape[0],
        #skm.roc_auc_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
        #skm.average_precision_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
-       'UNIQ_AUROC': skm.roc_auc_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy())),
-       'UNIQ_AUPR' : skm.average_precision_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
+       'UNIQ_AUROC1': skm.roc_auc_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy())),
+       'UNIQ_AUPR1' : skm.average_precision_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
       })
     if plot is True:
         fpr, tpr, _ = skm.roc_curve(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
@@ -59,6 +59,69 @@ def compute_aupr_df(gs_df, predict_df, plot=False, percentile=100):
         return roc_pr_stats, fpr, tpr, precision, recall
     else:
         return roc_pr_stats, None, None, None, None
+
+def compute_aupr_marbach(gs_df, predict_df):
+    ## normalize weights between 0 and 1
+    predict_df['pwt'] = abs(predict_df.pwt)
+    pred_wt = predict_df['pwt']
+    norm_pred_wt=(pred_wt-pred_wt.min())/(pred_wt.max()-pred_wt.min())
+    predict_df['pwt'] = pred_wt
+    predict_df = predict_df.nlargest(100000,columns=['pwt'],keep='all')
+    #
+    T = gs_df.shape[0]
+    P = np.sum(gs_df.twt)
+    N = T - P
+    ##
+    pdf = predict_df.merge(gs_df, on = ["TF", "TARGET"])
+    L = pdf.shape[0]
+    TPL = np.sum(pdf.twt) # true positives
+    if L < T:
+        p = float((P - TPL))/float((T-L))
+    else:
+        p = 0.0
+    pdiscovery = pdf.twt.to_numpy()
+    ndiscovery = 1 - pdf.twt.to_numpy()
+    # find edges in gs missing in true edge
+    pdf = pdf[['TF', 'TARGET', 'pwt']]
+    combo_df = gs_df.merge(pdf, how='outer', on = ["TF", "TARGET"])
+    MSNG = combo_df.pwt.isna().sum()
+    print(T, P, N, L, TPL, MSNG, p, pdf.shape, combo_df.shape)
+    ##
+    pos_random = np.repeat(p, MSNG)
+    neg_random = np.repeat(1-p, MSNG)
+    pos_discovery = np.concatenate((pdiscovery, pos_random))
+    neg_discovery = np.concatenate((ndiscovery, neg_random))
+    TPk = np.cumsum(pos_discovery)
+    FPk = np.cumsum(neg_discovery)
+    ##
+    K = np.arange(1, T+1)
+    TPR = TPk / P
+    FPR = FPk / N
+    REC = TPR
+    PREC = TPk / K
+    #
+    AUROC = np.trapz(FPR, TPR)
+    AUPR = np.trapz(PREC, REC) / (1-1/float(P))
+    print(AUROC, AUPR)
+    return {
+        'GS_SHAPE': gs_df.shape[0], 
+        'PREDICT_SHAPE' :  N,
+        'AUROC': AUROC,
+        'AUPR' : AUPR
+       }
+
+def compute_aupr_df(gs_df, predict_df, plot, percentile=100):
+    ##
+    roc_pr_stats = {}
+    rx = compute_aupr_marbach(gs_df, predict_df)
+    roc_pr_stats.update(rx)
+    ##
+    tgs_df = gs_df.loc[gs_df.TF != gs_df.TARGET]
+    rx2 = compute_aupr_marbach(tgs_df, predict_df)
+    roc_pr_stats.update({'UNIQ_'+x : y for x,y in rx2.items()})
+    vx, fpr, tpr, precision, recall =  compute_aupr_df1(gs_df, predict_df, plot, percentile=100)
+    roc_pr_stats.update(vx)
+    return roc_pr_stats, fpr, tpr, precision, recall
 
 
 def compute_aupr(gs_file, predict_file):
@@ -127,7 +190,23 @@ CONVERT_METHOD_DICT = {
     'tinge' : tsv_convert,
 }
 
-def plot_method_roc(gs_df, predict_fxentry, plot=False):
+def net_nrows(gs_df, predict_fxentry):
+    method_name = predict_fxentry["method"]
+    predict_file = predict_fxentry["file"]
+    if method_name in CONVERT_METHOD_DICT:
+        convert_fn = CONVERT_METHOD_DICT[method_name]
+        odf = convert_fn(predict_file, gs_df)
+        print(method_name, odf.shape)
+        return odf.shape[0]
+    else:
+        print(method_name, 'is None')
+        return None
+
+def n_min_rows(gs_df, pfx_lst):
+    nrow_lst = [net_nrows(gs_df, predict_fxentry) for predict_fxentry in pfx_lst]
+    return min([x for x in nrow_lst if x is not None])
+
+def plot_method_roc(gs_df, predict_fxentry, plot=False, nrows=None):
     method_name = predict_fxentry["method"]
     method_label = predict_fxentry["label"]
     predict_file = predict_fxentry["file"]
@@ -137,6 +216,9 @@ def plot_method_roc(gs_df, predict_fxentry, plot=False):
     if method_name in CONVERT_METHOD_DICT:
         convert_fn = CONVERT_METHOD_DICT[method_name]
         odf = convert_fn(predict_file, gs_df)
+        if nrows is not None:
+            odf = odf.nlargest(nrows, ['pwt'])
+        print(method_name, odf.shape)
         apx, fpr, tpr, prec, recall = compute_aupr_df(gs_df, odf, plot, pt)
         apx.update({"label": method_label, "method": method_name})
         #print("\t".join(out_lst))
@@ -144,6 +226,7 @@ def plot_method_roc(gs_df, predict_fxentry, plot=False):
     else:
         print(method_name + " is not found")
         return {}, None, None, None, None
+
 
 
 def main(input_json):
@@ -174,6 +257,13 @@ def main(input_json):
     print("GS File         : ", gs_file)
     print("Out File        : ", out_file)
     print("ROCPR Out File  : ", rocpr_out_file)
+    pfx_lst = []
+    for idx, file_entry in enumerate(jsx['REVNET_FILES']):
+        pfx_entry = {}
+        pfx_entry["method"] = file_entry["method"]
+        pfx_entry["file"] = jsx['DATA_DIR'] +  "/" + file_entry["file"]
+        pfx_lst.append(pfx_entry)
+    nrows = n_min_rows(gs_df, pfx_lst)
     roc_pr_stats = {}
     out_df_lst = []
     for idx, file_entry in enumerate(jsx['REVNET_FILES']):
@@ -182,7 +272,7 @@ def main(input_json):
         pfx_entry["label"] = file_entry["label"]
         pfx_entry["file"] = jsx['DATA_DIR'] +  "/" + file_entry["file"]
         pfx_entry["percentile"] = pt
-        rdict, fpr, tpr, prec, recall = plot_method_roc(gs_df, pfx_entry, plot)
+        rdict, fpr, tpr, prec, recall = plot_method_roc(gs_df, pfx_entry, plot, nrows)
         roc_pr_stats[file_entry["label"]] = [fpr, tpr, prec, recall]
         out_df_lst.append(rdict)
     odf = pd.DataFrame(out_df_lst)

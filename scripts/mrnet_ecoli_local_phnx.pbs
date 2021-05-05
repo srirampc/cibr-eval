@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -N mrnet_ecoli
+#PBS -l nodes=1:ppn=24
+#PBS -l walltime=24:00:00
+#PBS -q inferno 
+#PBS -j oe
+#PBS -A GT-saluru8-CODA20
+#
+
+module load r
+
+base_dir=$HOME/data2/CIBR
+datafile=$base_dir/datasets/ecoli/ecoli_data.exp
+bindir=$base_dir/scripts/
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+outputdir=$base_dir/output/mrnet/ecoli_eval
+outfile=${outputdir}/network.mat
+echo "Data file       : $datafile"
+echo "Output dir      : $outputdir"
+echo "Output file     : $outfile"
+echo "TF file         : $tffile"
+echo "start time      : $currenttime"
+
+mkdir -p $outputdir
+echo Rscript $bindir/mrnet_exp.R $datafile $outfile
+Rscript $bindir/mrnet_exp.R $datafile $outfile
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+echo "finished time      : $currenttime"
+

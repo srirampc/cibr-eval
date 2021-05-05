@@ -62,10 +62,9 @@ def as_float(value):
         return rx
     except ValueError:
         return 0.0
- 
 
-def compute_aupr_df(gs_df, predict_df, plot, percentile=100):
-    #print(gs_df.columns, gs_df.shape, predict_df.columns, predict_df.shape)
+def compute_aupr_df1(gs_df, predict_df, plot, percentile=100):
+    print(gs_df.shape, predict_df.shape)
     ispercentile = (percentile is not None) and (percentile < 100) and (percentile > 0)
     if ispercentile:
         thresh = np.percentile(abs(predict_df.pwt), 100 - percentile)
@@ -76,13 +75,12 @@ def compute_aupr_df(gs_df, predict_df, plot, percentile=100):
         combo_df = combo_df[abs(combo_df.pwt) > thresh]
     #print(max(combo_df.pwt), min(combo_df.pwt), combo_df.shape)
     roc_pr_stats = {
-        'GS_SHAPE': gs_df.shape[0], 
-        'PREDICT_SHAPE' :  predict_df[abs(predict_df.pwt) > thresh].shape[0] if (max(combo_df.pwt) != min(combo_df.pwt) and ispercentile) else predict_df.shape[0],
-        'COMBO_SHAPE' : combo_df.shape[0],
+        'GS_SHAPE1': gs_df.shape[0], 
+        'PREDICT_SHAPE1' :  predict_df[abs(predict_df.pwt) > thresh].shape[0] if (max(combo_df.pwt) != min(combo_df.pwt) and ispercentile) else predict_df.shape[0],
         #skm.roc_auc_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
         #skm.average_precision_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
-        'AUROC': skm.roc_auc_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy())),
-        'AUPR' : skm.average_precision_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
+        'AUROC1': skm.roc_auc_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy())),
+        'AUPR1' : skm.average_precision_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
        } 
     gs_df = gs_df.loc[gs_df.TF != gs_df.TARGET]
     predict_df = predict_df.loc[predict_df.TF != predict_df.TARGET]
@@ -91,13 +89,12 @@ def compute_aupr_df(gs_df, predict_df, plot, percentile=100):
     if max(combo_df.pwt) != min(combo_df.pwt) and ispercentile:
         combo_df = combo_df[abs(combo_df.pwt) > thresh]
     roc_pr_stats.update({
-       'GS_UNIQ_SHAPE' : gs_df.shape[0], 
-       'PREDICT_UNIQ_SHAPE' :  predict_df[abs(predict_df.pwt) > thresh].shape[0] if (max(combo_df.pwt) != min(combo_df.pwt) and ispercentile) else predict_df.shape[0],
-       'COMBO_UNIQ_SHAPE' : combo_df.shape[0],
+       'GS_UNIQ_SHAPE1' : gs_df.shape[0], 
+       'PREDICT_UNIQ_SHAPE1' :  predict_df[abs(predict_df.pwt) > thresh].shape[0] if (max(combo_df.pwt) != min(combo_df.pwt) and ispercentile) else predict_df.shape[0],
        #skm.roc_auc_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
        #skm.average_precision_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
-       'UNIQ_AUROC': skm.roc_auc_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy())),
-       'UNIQ_AUPR' : skm.average_precision_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
+       'UNIQ_AUROC1': skm.roc_auc_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy())),
+       'UNIQ_AUPR1' : skm.average_precision_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
       })
     if plot is True:
         fpr, tpr, _ = skm.roc_curve(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
@@ -108,18 +105,139 @@ def compute_aupr_df(gs_df, predict_df, plot, percentile=100):
 
 
 
+def compute_aupr_df2(gs_df, predict_df, plot, percentile=100):
+    tmp_df = gs_df
+    predict_df['pwt'] = abs(predict_df.pwt)
+    pred_wt = predict_df['pwt']
+    norm_pred_wt=(pred_wt-pred_wt.min())/(pred_wt.max()-pred_wt.min())
+    predict_df['pwt'] = pred_wt
+    nselect = 100000
+    predict_df = predict_df.nlargest(100000,columns=['pwt'],keep='all')
+    ##
+    pdf = gs_df.merge(predict_df, on = ["TF", "TARGET"])
+    TP = np.sum(pdf.twt)
+    FP = nselect - np.sum(pdf.twt)
+    #print(predict_df.shape, pdf.shape, TP, FP)
+    tratio=TP/(TP+FP)
+    pdf = pdf[['TF', 'TARGET', 'pwt']]
+    #print(pdf.head())
+    combo_df = gs_df.merge(pdf, how='outer', on = ["TF", "TARGET"])
+    combo_df.fillna(tratio, inplace=True)
+    roc_pr_stats = {
+        'GS_SHAPE': gs_df.shape[0], 
+        'PREDICT_SHAPE' :  (TP+FP),
+        #skm.roc_auc_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
+        #skm.average_precision_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
+        'AUROC': skm.roc_auc_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy())),
+        'AUPR' : skm.average_precision_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
+       } 
+    ##
+    gs_df = tmp_df
+    gs_df = gs_df.loc[gs_df.TF != gs_df.TARGET]
+    pdf = gs_df.merge(predict_df, on = ["TF", "TARGET"])
+    TP = np.sum(pdf.twt)
+    FP = nselect - np.sum(pdf.twt)
+    #print(predict_df.shape, pdf.shape, TP, FP)
+    tratio=TP/(TP+FP)
+    pdf = pdf[['TF', 'TARGET', 'pwt']]
+    #print(pdf.head())
+    combo_df = gs_df.merge(pdf, how='outer', on = ["TF", "TARGET"])
+    combo_df.fillna(tratio, inplace=True)
+    roc_pr_stats.update({
+       'GS_UNIQ_SHAPE' : gs_df.shape[0], 
+       'PREDICT_UNIQ_SHAPE' :  (TP+FP),
+       #skm.roc_auc_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
+       #skm.average_precision_score(gs_df.twt, np.abs(predict_df.pwt.to_numpy())),
+       'UNIQ_AUROC': skm.roc_auc_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy())),
+       'UNIQ_AUPR' : skm.average_precision_score(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
+      })
+    vx, _, _,_,_ =  compute_aupr_df1(gs_df, predict_df, plot=False, percentile=100)
+    roc_pr_stats.update(vx)
+    if plot is True:
+        fpr, tpr, _ = skm.roc_curve(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
+        precision, recall, _ = skm.precision_recall_curve(combo_df.twt, np.abs(combo_df.pwt.to_numpy()))
+        return roc_pr_stats, fpr, tpr, precision, recall
+    else:
+        return roc_pr_stats, None, None, None, None
+
+
+def compute_aupr_marbach(gs_df, predict_df):
+    ## normalize weights between 0 and 1
+    predict_df['pwt'] = abs(predict_df.pwt)
+    pred_wt = predict_df['pwt']
+    norm_pred_wt=(pred_wt-pred_wt.min())/(pred_wt.max()-pred_wt.min())
+    predict_df['pwt'] = pred_wt
+    predict_df = predict_df.nlargest(100000,columns=['pwt'],keep='all')
+    #
+    T = gs_df.shape[0]
+    P = np.sum(gs_df.twt)
+    N = T - P
+    ##
+    pdf = predict_df.merge(gs_df, on = ["TF", "TARGET"])
+    L = pdf.shape[0]
+    TPL = np.sum(pdf.twt) # true positives
+    if L < T:
+        p = float((P - TPL))/float((T-L))
+    else:
+        p = 0.0
+    pdiscovery = pdf.twt.to_numpy()
+    ndiscovery = 1 - pdf.twt.to_numpy()
+    # find edges in gs missing in true edge
+    pdf = pdf[['TF', 'TARGET', 'pwt']]
+    combo_df = gs_df.merge(pdf, how='outer', on = ["TF", "TARGET"])
+    MSNG = combo_df.pwt.isna().sum()
+    print(T, P, N, L, TPL, MSNG, p, pdf.shape, combo_df.shape)
+    ##
+    pos_random = np.repeat(p, MSNG)
+    neg_random = np.repeat(1-p, MSNG)
+    pos_discovery = np.concatenate((pdiscovery, pos_random))
+    neg_discovery = np.concatenate((ndiscovery, neg_random))
+    TPk = np.cumsum(pos_discovery)
+    FPk = np.cumsum(neg_discovery)
+    ##
+    K = np.arange(1, T+1)
+    TPR = TPk / P
+    FPR = FPk / N
+    REC = TPR
+    PREC = TPk / K
+    #
+    AUROC = np.trapz(FPR, TPR)
+    AUPR = np.trapz(PREC, REC) / (1-1/float(P))
+    print(AUROC, AUPR)
+    return {
+        'GS_SHAPE': gs_df.shape[0], 
+        'PREDICT_SHAPE' :  N,
+        'AUROC': AUROC,
+        'AUPR' : AUPR
+       }
+
+def compute_aupr_df(gs_df, predict_df, plot, percentile=100):
+    ##
+    roc_pr_stats = {}
+    rx = compute_aupr_marbach(gs_df, predict_df)
+    roc_pr_stats.update(rx)
+    ##
+    tgs_df = gs_df.loc[gs_df.TF != gs_df.TARGET]
+    rx2 = compute_aupr_marbach(tgs_df, predict_df)
+    #roc_pr_stats.update(rx2)
+    roc_pr_stats.update({'UNIQ_'+x : y for x,y in rx2.items()})
+    vx, fpr, tpr, precision, recall =  compute_aupr_df1(gs_df, predict_df, plot, percentile=100)
+    roc_pr_stats.update(vx)
+    return roc_pr_stats, fpr, tpr, precision, recall
+
 def matrix_df_covert(network_df, gs_df):
     #print(gs_df)
-    tf_lst = list(dict.fromkeys([x for x in gs_df.TF]))
-    gene_lst = list(dict.fromkeys([x for x in gs_df.TARGET])) 
-    tf_lst = [x for x in tf_lst if x in network_df.index]
-    gene_lst = [x for x in gene_lst if x in network_df.index]
+    tf_lst1 = list(dict.fromkeys([x for x in gs_df.TF]))
+    gene_lst1 = list(dict.fromkeys([x for x in gs_df.TARGET])) 
+    tf_lst = [x for x in tf_lst1 if x in network_df.index]
+    gene_lst = [x for x in gene_lst1 if x in network_df.columns]
     vals = network_df.loc[tf_lst,gene_lst].to_numpy().flatten()
     tfnames = [item for item in tf_lst for i in range(len(gene_lst))]
     genenames = gene_lst * len(tf_lst)
 
     odf = pd.DataFrame(data={'TF': tfnames, 'TARGET': genenames, 'pwt': vals})
     #odf.to_csv(out_cmp_file, "\t", index=False, header=False)
+    #print("M CVT", gs_df.shape, odf.shape, len(tf_lst1), len(tf_lst), len(gene_lst1), len(gene_lst))
     return odf
 
 
@@ -146,6 +264,8 @@ def combo_roc(key_mat_dfs, gs_df, pfx_entry, plot=False):
     if 'STOUFFER' in pfx_entry:
         combo_df = make_stouffer(combo_df)
     predict_df = matrix_df_covert(combo_df, gs_df)
+    #print("PDF ", predict_df.shape)
+    #predict_df = predict_df.nlargest(12375, ['pwt'])
     apx, fpr, tpr, prec, recall = compute_aupr_df(gs_df, predict_df, plot, pt)
     apx.update({"label": method_label, "id": method_id,
         "mix" : mix_ratios, "percentile": pt})
@@ -164,7 +284,8 @@ def method_roc(gs_df, predict_fxentry, plot=False):
     odf = read_hdf(predict_file)
     #print(odf.head())
     predict_df = matrix_df_covert(odf, gs_df)
-    #print(predict_df.head())
+    print("PDF ", predict_df.shape)
+    #predict_df = predict_df.nlargest(12375, ['pwt'])
     apx, fpr, tpr, prec, recall = compute_aupr_df(gs_df, predict_df, plot, pt)
     apx.update({"label": method_label, "id" : method_id,
         "mix": [1.0],  "percentile": pt})
@@ -220,7 +341,7 @@ def main(input_json):
             pfx_entry['STOUFFER'] = 'Y'
         apx, _, _, _, _ = combo_roc(key_mat_dfs, gs_df, pfx_entry)
         combo_lst.append(apx)
-    combo_lst.sort(key=lambda x:x['UNIQ_AUPR'] , reverse=True)
+    combo_lst.sort(key=lambda x:x['UNIQ_AUPR1'] , reverse=True)
     print(combo_lst[:3])
     odf = pd.DataFrame(rev_lst + combo_lst)
     odf.to_csv(out_file, index=False)

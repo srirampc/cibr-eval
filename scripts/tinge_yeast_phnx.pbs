@@ -29,9 +29,39 @@ mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core \
 	-prepend-rank /usr/bin/time -v ${bindir}/tinge-mi \
 	-i $datafile \
 	-o ${outputdir}/phnx-${ngenes}.${nexpts}-${currenttime} 
-#	-e 0.1 -p 5e-09
+
+
+mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core \
+	-prepend-rank /usr/bin/time -v ${bindir}/tinge-mi \
+	-i $datafile \
+	-o ${outputdir}/phnx-${ngenes}.${nexpts}-${currenttime} 
+
+
+mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core \
+	-prepend-rank /usr/bin/time -v ${bindir}/tinge-mi \
+	-i $datafile \
+	-o ${outputdir}/phnx-${ngenes}.${nexpts}-${currenttime} 
+
+
+mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core \
+	-prepend-rank /usr/bin/time -v ${bindir}/tinge-mi \
+	-i $datafile \
+	-o ${outputdir}/phnx-${ngenes}.${nexpts}-${currenttime} \
+	-e 0.1 -p 5e-09
 #     -p 0.001 -e 0.1
 
+mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core \
+	-prepend-rank /usr/bin/time -v ${bindir}/tinge-mi \
+	-i $datafile \
+	-o ${outputdir}/phnx-${ngenes}.${nexpts}-${currenttime} \
+	-e 0.1 -p 5e-09
+
+
+mpiexec -f $PBS_NODEFILE -np $PBS_NP -map-by=core -bind-to=core \
+	-prepend-rank /usr/bin/time -v ${bindir}/tinge-mi \
+	-i $datafile \
+	-o ${outputdir}/phnx-${ngenes}.${nexpts}-${currenttime} \
+	-e 0.1 -p 5e-09
 echo
 date
 

@@ -34,13 +34,11 @@ echo /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
 	-e $datafile -o $outputdir \
 	--tfs $tffile \
 	--pvalue 1.0 --calculateThreshold --seed $rseed
-#	--pvalue 5E-9 --calculateThreshold --seed $rseed
 
 /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
 	-e $datafile -o $outputdir \
 	--tfs $tffile \
 	--pvalue 1.0 --calculateThreshold --seed $rseed
-#	--pvalue 5E-9 --calculateThreshold --seed $rseed
 
 
 echo '0.0000' > `ls $outputdir/miThreshold*.txt`
@@ -54,7 +52,19 @@ echo /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
 	-e $datafile -o $outputdir \
 	--tfs $tffile \
 	--pvalue 1.0 --seed $rseed --nobootstrap --nodpi
-exit
+#exit
+
+rm -rf $outputdir/miThreshold*.txt
+echo /usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile \
+	--pvalue 5E-9 --calculateThreshold --seed $rseed
+
+/usr/bin/time -v $JAVA -Xmx128G -jar $bindir/dist/aracne.jar \
+	-e $datafile -o $outputdir \
+	--tfs $tffile \
+	--pvalue 5E-9 --calculateThreshold --seed $rseed
+
 
 for i in {1..5}
 do

@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N mrnet_yeast
+#PBS -A GT-saluru8-CODA20
+#PBS -l nodes=1:ppn=24
+#PBS -l walltime=48:00:00
+#PBS -q inferno 
+#PBS -j oe
+#
+
+module load r/3.6.0
+
+base_dir=$HOME/data2/CIBR
+datafile=$base_dir/datasets/yeast/yeast_data.exp
+bindir=$base_dir/scripts/
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+outputdir=$base_dir/output/mrnet/yeast_eval
+outputdir=$base_dir/output/mrnet/$currenttime
+mkdir -p $outputdir
+outfile=${outputdir}/network.mat
+echo "Data file       : $datafile"
+echo "Output dir      : $outputdir"
+echo "Output file     : $outfile"
+echo "TF file         : $tffile"
+echo "start time      : $currenttime"
+echo /usr/bin/time -v Rscript $bindir/mrnet_exp.R $datafile $outfile
+/usr/bin/time -v Rscript $bindir/mrnet_exp.R $datafile $outfile
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+echo "end time      : $currenttime"
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+echo "start time      : $currenttime"
+outputdir=$base_dir/output/mrnet/$currenttime
+mkdir -p $outputdir
+outfile=${outputdir}/network.mat
+echo /usr/bin/time -v Rscript $bindir/mrnet_exp.R $datafile $outfile
+/usr/bin/time -v Rscript $bindir/mrnet_exp.R $datafile $outfile
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+echo "end time      : $currenttime"
+
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+echo "start time      : $currenttime"
+outputdir=$base_dir/output/mrnet/$currenttime
+mkdir -p $outputdir
+outfile=${outputdir}/network.mat
+echo /usr/bin/time -v Rscript $bindir/mrnet_exp.R $datafile $outfile
+/usr/bin/time -v Rscript $bindir/mrnet_exp.R $datafile $outfile
+currenttime=$(date "+%Y.%m.%d-%H.%M.%S")
+echo "end time      : $currenttime"

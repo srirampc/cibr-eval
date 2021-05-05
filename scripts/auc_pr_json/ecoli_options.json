@@ -1,0 +1,74 @@
+{
+  "DATA_DIR": "..",
+  "TRUE_NET": "datasets/ecoli/combined_ecoli_gs.tsv",
+  "OUT_FORMAT" : ".png",
+  "OUT_FILE" : "ecoli_gs_aucpr.csv",
+  "ROCPR_OUTPUT_FILE": "EColi-ROC-PR",
+  "PR_OUTPUT_FILE": "EColi-PR",
+  "ROC_OUTPUT_FILE": "EColi-ROC",
+  "FIG_SIZE": "(8, 6)",
+  "SUB_FIG_SIZE":  "(15, 6)",
+  "CN_COLORS": ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"],
+  "TAB_COLORS": [
+    "tab:blue", "tab:orange", "tab:green", "tab:red", "tab:purple",
+    "tab:brown", "tab:pink", "tab:gray", "tab:olive", "tab:cyan"
+    ],
+  "PLOT_COLOR_NAMES":[
+    "Maroon",
+    "Brown",
+    "Orange",
+    "Green",
+    "Purple",
+    "Navy",
+    "Olive",
+    "Blue",
+    "Red",
+    "Yellow",
+    "Grey"
+    ],
+  "PLOT_COLORS" : [
+    "#800000", 
+    "#9A6324",
+    "#f58231",
+    "#3cb44b",
+    "#911eb4",
+    "#000075",
+    "#808000",
+    "#4363d8",
+    "#e6194B",
+    "#ffe119",
+    "#a9a9a9"
+   ],
+  "REVNET_FILES": [
+      {
+        "file"   : "output/aracne/ecoli_eval/nobootstrap_network.txt",
+        "label"  : "ARACNE-AP",
+        "method" : "aracne"
+      },
+      { 
+        "file"     : "output/clr/ecoli_eval/output.tsv",
+        "label"    : "CLR",
+        "method"   : "clr"
+      },
+      {
+          "file"   : "output/arboreto/ecoli_eval/network.tsv",
+          "label"  : "Arborerto",
+          "method" : "arboreto"
+      },
+      {
+          "file"   : "output/tinge/ecoli_eval/network.tsv",
+          "label"  : "TINGE",
+          "method" : "tinge"
+      },
+      {
+          "file"   : "output/inferelator/ecoli_eval/network.tsv",
+          "label"  : "Inferelator",
+          "method" : "inferelator"
+      },
+      {
+          "file"   : "output/mrnet/ecoli_eval/network.mat",
+          "label"  : "MRNET",
+          "method" : "mrnet"
+      }
+  ]
+}
